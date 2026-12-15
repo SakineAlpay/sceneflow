@@ -32,7 +32,8 @@
         <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
            class="nav-link active">Sahneler</a>
 
-        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="nav-link">Oyuncular ve Kaynaklar</a>
         <a href="#" class="nav-link">Çekim Takvimi</a>
         <a href="#" class="nav-link">Bütçe</a>
         <a href="#" class="nav-link">AI Test Merkezi</a>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Oyuncu | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/cast.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+        <a th:href="@{/director/dashboard}" class="nav-link">Prodüksiyon Merkezi</a>
+        <a th:href="@{/templates/director/projects}" class="nav-link">Film Projelerim</a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link">Sahneler</a>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="nav-link active">Oyuncular ve Kaynaklar</a>
+
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+        <a th:href="@{/templates/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}">
+            Oyuncular ve Kaynaklar
+        </a>
+
+        <span>/</span>
+        <strong>Yeni Oyuncu</strong>
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+            <span class="eyebrow">HİKÂYEYE HAYAT VER</span>
+            <h1>Yeni Oyuncu<span>.</span></h1>
+            <p>Film projenizin oyuncu kadrosuna yeni bir isim ekleyin.</p>
+        </div>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="secondary-button">
+            ← Oyunculara Dön
+        </a>
+
+    </section>
+
+    <div class="cast-form-layout">
+
+        <section class="cast-form-card">
+
+            <h2>Oyuncu Bilgileri</h2>
+            <p>Oyuncunun kişisel bilgilerini ve filmdeki rolünü belirleyin.</p>
+
+            <div class="alert alert-error"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <form th:action="@{/director/projects/{id}/cast/new(id=${projectId})}"
+                  th:object="${castMemberRequest}"
+                  method="post">
+
+                <div class="cast-form-grid">
+
+                    <div class="cast-form-group">
+                        <label for="fullName">Ad Soyad *</label>
+
+                        <input type="text"
+                               id="fullName"
+                               th:field="*{fullName}"
+                               minlength="2"
+                               maxlength="150"
+                               placeholder="Oyuncunun adı ve soyadı"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{fullName}"></small>
+                    </div>
+
+                    <div class="cast-form-group">
+                        <label for="characterName">Karakter Adı *</label>
+
+                        <input type="text"
+                               id="characterName"
+                               th:field="*{characterName}"
+                               maxlength="150"
+                               placeholder="Filmdeki karakter"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{characterName}"></small>
+                    </div>
+
+                    <div class="cast-form-group">
+                        <label for="email">E-posta</label>
+
+                        <input type="email"
+                               id="email"
+                               th:field="*{email}"
+                               maxlength="150"
+                               placeholder="oyuncu@example.com">
+
+                        <small class="field-error"
+                               th:errors="*{email}"></small>
+                    </div>
+
+                    <div class="cast-form-group">
+                        <label for="phone">Telefon</label>
+
+                        <input type="tel"
+                               id="phone"
+                               th:field="*{phone}"
+                               maxlength="30"
+                               placeholder="05XX XXX XX XX">
+
+                        <small class="field-error"
+                               th:errors="*{phone}"></small>
+                    </div>
+
+                    <div class="cast-form-group">
+                        <label for="dailyRate">Günlük Ücret (₺) *</label>
+
+                        <input type="number"
+                               id="dailyRate"
+                               th:field="*{dailyRate}"
+                               min="0"
+                               step="0.01"
+                               placeholder="Örn. 5000"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{dailyRate}"></small>
+                    </div>
+
+                    <div class="cast-form-group">
+                        <label for="status">Oyuncu Durumu *</label>
+
+                        <select id="status"
+                                th:field="*{status}"
+                                required>
+
+                            <option value="PLANNED">Planlandı</option>
+                            <option value="CONFIRMED">Onaylandı</option>
+                            <option value="UNAVAILABLE">Müsait Değil</option>
+                            <option value="CANCELLED">İptal Edildi</option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{status}"></small>
+                    </div>
+
+                    <div class="cast-form-group full-width">
+                        <label for="notes">Oyuncu Notları</label>
+
+                        <textarea id="notes"
+                                  th:field="*{notes}"
+                                  rows="5"
+                                  maxlength="2000"
+                                  placeholder="Oyuncuyla ilgili özel notlar..."></textarea>
+
+                        <small class="field-error"
+                               th:errors="*{notes}"></small>
+                    </div>
+
+                </div>
+
+                <div class="cast-form-actions">
+
+                    <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+                       class="secondary-button">
+                        Vazgeç
+                    </a>
+
+                    <button type="submit" class="primary-button">
+                        + Oyuncuyu Ekle
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <aside class="cast-sidebar">
+
+            <div class="cast-tip-card">
+
+                <span class="eyebrow">DOĞRU KARAKTER, DOĞRU OYUNCU</span>
+
+                <h2>Her karakter bir hikâye taşır.</h2>
+
+                <p>Oyuncu kadronuzu oluşturun ve filminizin
+                    karakterlerine hayat verin.</p>
+
+                <img th:src="@{/images/production-decoration.png}"
+                     alt="Film prodüksiyonu">
+
+            </div>
+
+            <div class="cast-guide-card">
+
+                <h3>💡 Oyuncu Planlama</h3>
+
+                <ul>
+                    <li>Karakter rollerini açıkça belirleyin.</li>
+                    <li>İletişim bilgilerini güncel tutun.</li>
+                    <li>Günlük ücretleri doğru kaydedin.</li>
+                    <li>Oyuncuların katılım durumunu takip edin.</li>
+                </ul>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

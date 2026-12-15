@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyuncu Detayları | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/cast.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+
+        <a th:href="@{/director/dashboard}" class="nav-link">Prodüksiyon Merkezi</a>
+        <a th:href="@{/templates/director/projects}" class="nav-link">Film Projelerim</a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link">Sahneler</a>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="nav-link active">Oyuncular ve Kaynaklar</a>
+
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+
+        <a th:href="@{/templates/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}">
+            Oyuncular ve Kaynaklar
+        </a>
+
+        <span>/</span>
+        <strong>Oyuncu Detayları</strong>
+
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+            <span class="eyebrow">OYUNCU PROFİLİ</span>
+            <h1 th:text="${castMember.fullName}">Oyuncu Adı</h1>
+            <p th:text="|${project.title} — Oyuncu detayları|"></p>
+        </div>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="secondary-button">
+            ← Oyunculara Dön
+        </a>
+
+    </section>
+
+    <div class="cast-detail-layout">
+
+        <section class="cast-detail-card">
+
+            <div class="cast-profile-header">
+
+                <div class="cast-avatar large-avatar"
+                     th:text="${#strings.substring(castMember.fullName, 0, 1)}">
+                    A
+                </div>
+
+                <div class="cast-profile-name">
+
+                    <h2 th:text="${castMember.fullName}"></h2>
+
+                    <p th:text="${castMember.characterName}"></p>
+
+                </div>
+
+                <span class="cast-status"
+                      th:classappend="${castMember.status.name()}"
+                      th:switch="${castMember.status.name()}">
+
+                    <span th:case="'PLANNED'">Planlandı</span>
+                    <span th:case="'CONFIRMED'">Onaylandı</span>
+                    <span th:case="'UNAVAILABLE'">Müsait Değil</span>
+                    <span th:case="'CANCELLED'">İptal Edildi</span>
+
+                </span>
+
+            </div>
+
+            <div class="cast-detail-grid">
+
+                <div class="cast-detail-item">
+                    <span>🎭 Karakter Adı</span>
+                    <strong th:text="${castMember.characterName}"></strong>
+                </div>
+
+                <div class="cast-detail-item">
+                    <span>📧 E-posta</span>
+
+                    <strong th:text="${castMember.email != null ? castMember.email : 'Belirtilmedi'}">
+                    </strong>
+                </div>
+
+                <div class="cast-detail-item">
+                    <span>📞 Telefon</span>
+
+                    <strong th:text="${castMember.phone != null ? castMember.phone : 'Belirtilmedi'}">
+                    </strong>
+                </div>
+
+                <div class="cast-detail-item">
+                    <span>₺ Günlük Ücret</span>
+
+                    <strong th:text="|₺ ${#numbers.formatDecimal(castMember.dailyRate, 1, 'POINT', 2, 'COMMA')}|">
+                    </strong>
+                </div>
+
+                <div class="cast-detail-item">
+                    <span>📅 Oluşturulma Tarihi</span>
+
+                    <strong th:text="${#temporals.format(castMember.createdAt, 'dd.MM.yyyy HH:mm')}">
+                    </strong>
+                </div>
+
+                <div class="cast-detail-item">
+                    <span>🔄 Son Güncelleme</span>
+
+                    <strong th:text="${#temporals.format(castMember.updatedAt, 'dd.MM.yyyy HH:mm')}">
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="cast-notes">
+
+                <h3>Oyuncu Notları</h3>
+
+                <p th:text="${castMember.notes != null ? castMember.notes : 'Henüz not eklenmedi.'}">
+                </p>
+
+            </div>
+
+            <div class="cast-form-actions">
+
+                <a th:href="@{/director/projects/{pid}/cast/{cid}/edit(pid=${projectId},cid=${castMember.id})}"
+                   class="primary-button">
+                    ✏ Oyuncuyu Düzenle
+                </a>
+
+                <form th:action="@{/director/projects/{pid}/cast/{cid}/delete(pid=${projectId},cid=${castMember.id})}"
+                      method="post"
+                      onsubmit="return confirm('Bu oyuncuyu silmek istediğinize emin misiniz?');">
+
+                    <button type="submit" class="danger-button">
+                        Oyuncuyu Sil
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <aside class="cast-sidebar">
+
+            <div class="cast-tip-card">
+
+                <span class="eyebrow">FROM SCRIPT TO SCREEN</span>
+
+                <h2>Perdenin arkasındaki yetenekler.</h2>
+
+                <p>Oyuncularınızı ve karakterlerinizi tek merkezden yönetin.</p>
+
+                <img th:src="@{/images/production-decoration.png}"
+                     alt="Film prodüksiyonu">
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>
