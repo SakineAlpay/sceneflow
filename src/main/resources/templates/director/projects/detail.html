@@ -30,7 +30,8 @@
             Film Projelerim
         </a>
 
-        <a href="#" class="nav-link">Sahneler</a>
+        <a th:href="@{/director/projects/{id}/scenes(id=${project.id})}"
+           class="nav-link">Sahneler</a>
         <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
         <a href="#" class="nav-link">Çekim Takvimi</a>
         <a href="#" class="nav-link">Bütçe</a>
@@ -194,7 +195,8 @@
 
         <div class="tools-grid">
 
-            <a href="#" class="tool-card coral-card">
+            <a th:href="@{/director/projects/{id}/scenes(id=${project.id})}"
+               class="tool-card coral-card">
                 <span class="tool-icon">🎬</span>
                 <h3>Sahneler</h3>
                 <p>Filminizin sahnelerini oluşturun ve düzenleyin.</p>

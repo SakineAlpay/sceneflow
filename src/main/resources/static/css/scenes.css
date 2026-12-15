@@ -1,0 +1,427 @@
+/* SAHNE KARTLARI */
+
+.scene-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 25px 0;
+}
+
+.scene-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: 0.25s;
+}
+
+.scene-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+}
+
+.scene-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 22px;
+    background: #eee5fc;
+    border-bottom: 1px solid var(--border);
+}
+
+.scene-number {
+    color: var(--purple);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.scene-card-body {
+    padding: 24px;
+}
+
+.scene-card-body h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 25px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.scene-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.scene-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.scene-information > div {
+    padding: 14px;
+    background: var(--cream);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.scene-information small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.scene-information strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.scene-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.scene-card-actions a {
+    flex: 1;
+    text-align: center;
+}
+
+/* SAHNE DURUMLARI */
+
+.scene-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.scene-status.PLANNED {
+    background: #e9ddff;
+    color: #7544bd;
+}
+
+.scene-status.READY {
+    background: #e5f3bd;
+    color: #567213;
+}
+
+.scene-status.IN_PROGRESS {
+    background: #ffe6c7;
+    color: #a65e15;
+}
+
+.scene-status.COMPLETED {
+    background: #d7f2df;
+    color: #247746;
+}
+
+.scene-status.POSTPONED {
+    background: #fff0b7;
+    color: #967000;
+}
+
+.scene-status.CANCELLED {
+    background: #ffdddd;
+    color: #bd4444;
+}
+
+/* FORM VE DETAY YAPISI */
+
+.scene-form-layout,
+.scene-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+    margin-bottom: 35px;
+}
+
+.scene-form-card,
+.scene-detail-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+}
+
+.scene-form-card > h2,
+.scene-detail-card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.scene-form-card > p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.scene-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.scene-form-group {
+    min-width: 0;
+}
+
+.scene-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.scene-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.scene-form-group input,
+.scene-form-group select,
+.scene-form-group textarea {
+    display: block;
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--dark);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.scene-form-group textarea {
+    resize: vertical;
+    min-height: 125px;
+}
+
+.scene-form-group input:focus,
+.scene-form-group select:focus,
+.scene-form-group textarea:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(137, 86, 223, 0.12);
+}
+
+.scene-form-group .field-error {
+    display: block;
+    color: #c43d3d;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.scene-form-actions,
+.scene-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 25px;
+    margin-top: 30px;
+}
+
+/* YAN PANEL */
+
+.scene-form-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.scene-tip-card {
+    position: relative;
+    background: #e9dfff;
+    border-radius: 18px;
+    padding: 28px;
+    overflow: hidden;
+}
+
+.scene-tip-card .eyebrow {
+    color: var(--purple);
+}
+
+.scene-tip-card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 30px;
+    line-height: 1.25;
+    margin: 18px 0;
+}
+
+.scene-tip-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #655579;
+}
+
+.scene-tip-card img {
+    display: block;
+    width: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    margin-top: 20px;
+}
+
+.scene-guide-card {
+    padding: 25px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.scene-guide-card h3 {
+    font-size: 17px;
+    margin-bottom: 16px;
+}
+
+.scene-guide-card ul {
+    padding-left: 18px;
+}
+
+.scene-guide-card li {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.scene-guide-card li::marker {
+    color: var(--purple);
+}
+
+/* SAHNE DETAYLARI */
+
+.scene-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.scene-detail-description {
+    padding: 24px;
+    background: var(--cream);
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.scene-detail-description h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.scene-detail-description p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.scene-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.scene-detail-item {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.scene-detail-item > span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.scene-detail-item strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* SİLME BUTONU */
+
+.danger-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 20px;
+    background: #ffe3df;
+    color: #bc4036;
+    border: 1px solid #f2b5ae;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.danger-button:hover {
+    background: #c94b41;
+    border-color: #c94b41;
+    color: #ffffff;
+}
+
+/* RESPONSIVE TASARIM */
+
+@media (max-width: 1150px) {
+    .scene-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .scene-form-layout,
+    .scene-detail-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .scene-grid,
+    .scene-form-grid,
+    .scene-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-form-card,
+    .scene-detail-card {
+        padding: 20px;
+    }
+
+    .scene-card-body {
+        padding: 18px;
+    }
+
+    .scene-card-actions,
+    .scene-form-actions,
+    .scene-detail-actions {
+        flex-wrap: wrap;
+    }
+
+    .scene-tip-card h2 {
+        font-size: 25px;
+    }
+}

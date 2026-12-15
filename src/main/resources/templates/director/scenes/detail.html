@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahne Detayları | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/scenes.css}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link">
+            Film Projelerim
+        </a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link active">Sahneler</a>
+
+        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}">
+            Sahneler
+        </a>
+
+        <span>/</span>
+        <strong>Sahne Detayları</strong>
+
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+
+            <span class="eyebrow"
+                  th:text="|SAHNE ${scene.sceneNumber}|">
+            </span>
+
+            <h1>
+                <span th:text="${scene.title}"></span>.
+            </h1>
+
+            <p th:text="|${project.title} — Sahne detayları|"></p>
+
+        </div>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="secondary-button">
+            ← Sahnelere Dön
+        </a>
+
+    </section>
+
+    <div class="scene-detail-layout">
+
+        <section class="scene-detail-card">
+
+            <div class="scene-detail-header">
+
+                <h2>Sahne Bilgileri</h2>
+
+                <span class="scene-status"
+                      th:classappend="${scene.status.name()}"
+                      th:switch="${scene.status.name()}">
+
+                    <span th:case="'PLANNED'">Planlandı</span>
+                    <span th:case="'READY'">Çekime Hazır</span>
+                    <span th:case="'IN_PROGRESS'">Çekim Devam Ediyor</span>
+                    <span th:case="'COMPLETED'">Tamamlandı</span>
+                    <span th:case="'POSTPONED'">Ertelendi</span>
+                    <span th:case="'CANCELLED'">İptal Edildi</span>
+
+                </span>
+
+            </div>
+
+            <div class="scene-detail-description">
+
+                <h3>Sahne Açıklaması</h3>
+
+                <p th:text="${scene.description}"></p>
+
+            </div>
+
+            <div class="scene-detail-grid">
+
+                <div class="scene-detail-item">
+                    <span>🎬 Sahne Numarası</span>
+                    <strong th:text="${scene.sceneNumber}"></strong>
+                </div>
+
+                <div class="scene-detail-item">
+                    <span>📍 Çekim Mekânı</span>
+                    <strong th:text="${scene.location}"></strong>
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>🌙 Zaman Dilimi</span>
+
+                    <strong th:switch="${scene.timeOfDay.name()}">
+
+                        <span th:case="'DAY'">Gündüz</span>
+                        <span th:case="'NIGHT'">Gece</span>
+                        <span th:case="'DAWN'">Gün Doğumu</span>
+                        <span th:case="'DUSK'">Gün Batımı</span>
+
+                    </strong>
+
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>🎥 Sahne Türü</span>
+
+                    <strong th:switch="${scene.sceneType.name()}">
+
+                        <span th:case="'INTERIOR'">İç Mekân</span>
+                        <span th:case="'EXTERIOR'">Dış Mekân</span>
+                        <span th:case="'BOTH'">İç ve Dış Mekân</span>
+
+                    </strong>
+
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>⏱ Tahmini Çekim Süresi</span>
+
+                    <strong th:text="|${scene.estimatedDuration} dakika|">
+                    </strong>
+
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>🎞 Film Projesi</span>
+
+                    <strong th:text="${project.title}"></strong>
+
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>📅 Oluşturulma Tarihi</span>
+
+                    <strong th:text="${#temporals.format(scene.createdAt, 'dd.MM.yyyy HH:mm')}">
+                    </strong>
+
+                </div>
+
+                <div class="scene-detail-item">
+
+                    <span>🔄 Son Güncelleme</span>
+
+                    <strong th:text="${#temporals.format(scene.updatedAt, 'dd.MM.yyyy HH:mm')}">
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="scene-detail-actions">
+
+                <a th:href="@{/director/projects/{pid}/scenes/{sid}/edit(pid=${projectId},sid=${scene.id})}"
+                   class="primary-button">
+                    ✏ Sahneyi Düzenle
+                </a>
+
+                <form th:action="@{/director/projects/{pid}/scenes/{sid}/delete(pid=${projectId},sid=${scene.id})}"
+                      method="post"
+                      onsubmit="return confirm('Bu sahneyi silmek istediğinize emin misiniz?');">
+
+                    <button type="submit" class="danger-button">
+                        Sahneyi Sil
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <aside class="scene-form-sidebar">
+
+            <div class="scene-tip-card">
+
+                <span class="eyebrow">FROM SCRIPT TO SCREEN</span>
+
+                <h2>Her sahne, büyük hikâyenin bir parçasıdır.</h2>
+
+                <p>Çekimlerinizi planlayın, ilerlemenizi takip edin
+                    ve hikâyenizi hayata geçirin.</p>
+
+                <img th:src="@{/images/production-decoration.png}"
+                     alt="Film prodüksiyonu">
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

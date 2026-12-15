@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Sahne | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/scenes.css}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link">
+            Film Projelerim
+        </a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link active">Sahneler</a>
+
+        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}">
+            Sahneler
+        </a>
+
+        <span>/</span>
+        <strong>Yeni Sahne</strong>
+    </div>
+
+    <section class="project-page-heading">
+        <div>
+            <span class="eyebrow">HER KARE BİR HİKÂYE</span>
+            <h1>Yeni Sahne<span>.</span></h1>
+
+            <p th:text="|${project.title} projeniz için yeni bir sahne oluşturun.|">
+            </p>
+        </div>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="secondary-button">
+            ← Sahnelere Dön
+        </a>
+    </section>
+
+    <div class="scene-form-layout">
+
+        <section class="scene-form-card">
+
+            <h2>Sahne Bilgileri</h2>
+            <p>Sahnenizin temel bilgilerini ve çekim detaylarını girin.</p>
+
+            <div class="alert alert-error"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <form th:action="@{/director/projects/{id}/scenes/new(id=${projectId})}"
+                  th:object="${sceneRequest}"
+                  method="post">
+
+                <div class="scene-form-grid">
+
+                    <div class="scene-form-group">
+                        <label for="sceneNumber">Sahne Numarası *</label>
+
+                        <input type="number"
+                               id="sceneNumber"
+                               th:field="*{sceneNumber}"
+                               min="1"
+                               placeholder="Örn. 1"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{sceneNumber}"></small>
+                    </div>
+
+                    <div class="scene-form-group">
+                        <label for="title">Sahne Adı *</label>
+
+                        <input type="text"
+                               id="title"
+                               th:field="*{title}"
+                               minlength="2"
+                               maxlength="150"
+                               placeholder="Örn. İlk Karşılaşma"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{title}"></small>
+                    </div>
+
+                    <div class="scene-form-group full-width">
+                        <label for="description">Sahne Açıklaması *</label>
+
+                        <textarea id="description"
+                                  th:field="*{description}"
+                                  rows="5"
+                                  maxlength="2000"
+                                  placeholder="Sahnenin içeriğini ve önemli detaylarını yazın..."
+                                  required></textarea>
+
+                        <small class="field-error"
+                               th:errors="*{description}"></small>
+                    </div>
+
+                    <div class="scene-form-group full-width">
+                        <label for="location">Çekim Mekânı *</label>
+
+                        <input type="text"
+                               id="location"
+                               th:field="*{location}"
+                               maxlength="200"
+                               placeholder="Örn. Tren istasyonu"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{location}"></small>
+                    </div>
+
+                    <div class="scene-form-group">
+                        <label for="timeOfDay">Zaman Dilimi *</label>
+
+                        <select id="timeOfDay"
+                                th:field="*{timeOfDay}"
+                                required>
+
+                            <option value="">Seçiniz</option>
+                            <option value="DAY">Gündüz</option>
+                            <option value="NIGHT">Gece</option>
+                            <option value="DAWN">Gün Doğumu</option>
+                            <option value="DUSK">Gün Batımı</option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{timeOfDay}"></small>
+                    </div>
+
+                    <div class="scene-form-group">
+                        <label for="sceneType">Sahne Türü *</label>
+
+                        <select id="sceneType"
+                                th:field="*{sceneType}"
+                                required>
+
+                            <option value="">Seçiniz</option>
+                            <option value="INTERIOR">İç Mekân</option>
+                            <option value="EXTERIOR">Dış Mekân</option>
+                            <option value="BOTH">İç ve Dış Mekân</option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{sceneType}"></small>
+                    </div>
+
+                    <div class="scene-form-group">
+                        <label for="estimatedDuration">
+                            Tahmini Çekim Süresi (Dakika) *
+                        </label>
+
+                        <input type="number"
+                               id="estimatedDuration"
+                               th:field="*{estimatedDuration}"
+                               min="1"
+                               placeholder="Örn. 45"
+                               required>
+
+                        <small class="field-error"
+                               th:errors="*{estimatedDuration}"></small>
+                    </div>
+
+                    <div class="scene-form-group">
+                        <label for="status">Sahne Durumu *</label>
+
+                        <select id="status"
+                                th:field="*{status}"
+                                required>
+
+                            <option value="PLANNED">Planlandı</option>
+                            <option value="READY">Çekime Hazır</option>
+                            <option value="IN_PROGRESS">Çekim Devam Ediyor</option>
+                            <option value="COMPLETED">Tamamlandı</option>
+                            <option value="POSTPONED">Ertelendi</option>
+                            <option value="CANCELLED">İptal Edildi</option>
+
+                        </select>
+
+                        <small class="field-error"
+                               th:errors="*{status}"></small>
+                    </div>
+
+                </div>
+
+                <div class="scene-form-actions">
+
+                    <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+                       class="secondary-button">
+                        Vazgeç
+                    </a>
+
+                    <button type="submit" class="primary-button">
+                        + Sahneyi Oluştur
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <aside class="scene-form-sidebar">
+
+            <div class="scene-tip-card">
+
+                <span class="eyebrow">YÖNETMENİN NOT DEFTERİ</span>
+
+                <h2>Her büyük film, bir sahneyle başlar.</h2>
+
+                <p>Çekimlerinizi önceden planlayarak prodüksiyon
+                    sürecinizi daha verimli yönetin.</p>
+
+                <img th:src="@{/images/production-decoration.png}"
+                     alt="Film prodüksiyonu">
+
+            </div>
+
+            <div class="scene-guide-card">
+
+                <h3>💡 Planlama İpuçları</h3>
+
+                <ul>
+                    <li>Sahne numaralarını benzersiz belirleyin.</li>
+                    <li>Çekim mekânını açıkça belirtin.</li>
+                    <li>Gerçekçi çekim süreleri oluşturun.</li>
+                    <li>Sahne durumlarını güncel tutun.</li>
+                </ul>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>
