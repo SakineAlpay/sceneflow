@@ -56,6 +56,19 @@ class SceneE2ETest {
     private String email;
     private String baseUrl;
 
+    private static final long SLOW_MOTION_MS =
+            Long.getLong("selenium.delay", 1500L);
+
+    private void slowMotion() {
+        try {
+            Thread.sleep(SLOW_MOTION_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Bekleme kesintiye uğradı.", e);
+        }
+    }
+
     @BeforeEach
     void setUp() {
 
@@ -95,7 +108,8 @@ class SceneE2ETest {
 
         driver = new ChromeDriver(options);
 
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(
+                driver, Duration.ofSeconds(10));
 
         login();
     }
@@ -103,13 +117,16 @@ class SceneE2ETest {
     private void login() {
 
         driver.get(baseUrl + "/login");
+        slowMotion();
 
         wait.until(ExpectedConditions
                         .visibilityOfElementLocated(By.id("email")))
                 .sendKeys(email);
+        slowMotion();
 
         driver.findElement(By.id("password"))
                 .sendKeys("Test1234");
+        slowMotion();
 
         driver.findElement(
                         By.cssSelector("button[type='submit']"))
@@ -117,6 +134,8 @@ class SceneE2ETest {
 
         wait.until(ExpectedConditions
                 .urlContains("/director/dashboard"));
+
+        slowMotion();
     }
 
     private String scenesUrl() {
@@ -128,36 +147,48 @@ class SceneE2ETest {
     private void createScene(int number, String title) {
 
         driver.get(scenesUrl() + "/new");
+        slowMotion();
 
         wait.until(ExpectedConditions
                         .visibilityOfElementLocated(By.id("sceneNumber")))
                 .sendKeys(String.valueOf(number));
+        slowMotion();
 
         driver.findElement(By.id("title"))
                 .sendKeys(title);
+        slowMotion();
 
         driver.findElement(By.id("description"))
                 .sendKeys("Tren istasyonunda gerçekleşen karşılaşma.");
+        slowMotion();
 
         driver.findElement(By.id("location"))
                 .sendKeys("Tren istasyonu");
+        slowMotion();
 
         new Select(driver.findElement(By.id("timeOfDay")))
                 .selectByValue("NIGHT");
+        slowMotion();
 
         new Select(driver.findElement(By.id("sceneType")))
                 .selectByValue("EXTERIOR");
+        slowMotion();
 
         driver.findElement(By.id("estimatedDuration"))
                 .sendKeys("45");
+        slowMotion();
 
         new Select(driver.findElement(By.id("status")))
                 .selectByValue("PLANNED");
+        slowMotion();
 
         driver.findElement(
                         By.cssSelector("form button.primary-button"))
                 .click();
+        slowMotion();
     }
+
+    // TEST 1 - Sahne oluşturma
 
     @Test
     void kullaniciSahneOlusturabilmeli() {
@@ -165,10 +196,13 @@ class SceneE2ETest {
         createScene(1, "Gizemli Karşılaşma");
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         assertTrue(driver.getPageSource()
                 .contains("Gizemli Karşılaşma"));
     }
+
+    // TEST 2 - Sahne detayları
 
     @Test
     void kullaniciSahneDetayiniGorebilmeli() {
@@ -176,6 +210,7 @@ class SceneE2ETest {
         createScene(1, "Gece Yolculuğu");
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         driver.findElement(By.cssSelector(
                 ".scene-card-actions .primary-button")).click();
@@ -183,6 +218,8 @@ class SceneE2ETest {
         wait.until(ExpectedConditions
                 .visibilityOfElementLocated(
                         By.className("scene-detail-card")));
+
+        slowMotion();
 
         assertTrue(driver.getPageSource()
                 .contains("Gece Yolculuğu"));
@@ -194,12 +231,15 @@ class SceneE2ETest {
                 .contains("45 dakika"));
     }
 
+    // TEST 3 - Sahne düzenleme
+
     @Test
     void kullaniciSahneDuzenleyebilmeli() {
 
         createScene(1, "İlk Sahne");
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         driver.findElement(By.cssSelector(
                 ".scene-card-actions .secondary-button")).click();
@@ -207,24 +247,30 @@ class SceneE2ETest {
         wait.until(ExpectedConditions
                 .visibilityOfElementLocated(By.id("title")));
 
+        slowMotion();
+
         driver.findElement(By.id("title")).clear();
 
         driver.findElement(By.id("title"))
                 .sendKeys("Güncellenmiş Sahne");
+        slowMotion();
 
         driver.findElement(By.id("estimatedDuration")).clear();
 
         driver.findElement(By.id("estimatedDuration"))
                 .sendKeys("60");
+        slowMotion();
 
         new Select(driver.findElement(By.id("status")))
                 .selectByValue("READY");
+        slowMotion();
 
         driver.findElement(
                         By.cssSelector("form button.primary-button"))
                 .click();
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         assertTrue(driver.getPageSource()
                 .contains("Güncellenmiş Sahne"));
@@ -233,12 +279,15 @@ class SceneE2ETest {
                 .contains("60 dakika"));
     }
 
+    // TEST 4 - Tekrarlanan sahne numarası
+
     @Test
     void ayniSahneNumarasiReddedilmeli() {
 
         createScene(1, "Birinci Sahne");
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         createScene(1, "Tekrarlanan Sahne");
 
@@ -246,9 +295,13 @@ class SceneE2ETest {
                 .visibilityOfElementLocated(
                         By.className("alert-error")));
 
+        slowMotion();
+
         assertTrue(driver.getPageSource()
                 .contains("Bu sahne numarası zaten kullanılmaktadır."));
     }
+
+    // TEST 5 - Sahne silme
 
     @Test
     void kullaniciSahneSilebilmeli() {
@@ -256,17 +309,26 @@ class SceneE2ETest {
         createScene(1, "Silinecek Sahne");
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         driver.findElement(By.cssSelector(
                 ".scene-card-actions .primary-button")).click();
 
         wait.until(ExpectedConditions
-                        .elementToBeClickable(By.className("danger-button")))
-                .click();
+                .elementToBeClickable(By.className("danger-button")));
 
-        wait.until(ExpectedConditions.alertIsPresent()).accept();
+        slowMotion();
+
+        driver.findElement(By.className("danger-button")).click();
+
+        wait.until(ExpectedConditions.alertIsPresent());
+
+        slowMotion();
+
+        driver.switchTo().alert().accept();
 
         wait.until(ExpectedConditions.urlToBe(scenesUrl()));
+        slowMotion();
 
         assertTrue(driver.getPageSource()
                 .contains("Henüz sahne oluşturulmadı."));
@@ -279,7 +341,11 @@ class SceneE2ETest {
     void tearDown() {
 
         if (driver != null) {
-            driver.quit();
+            try {
+                slowMotion();
+            } finally {
+                driver.quit();
+            }
         }
     }
 }
