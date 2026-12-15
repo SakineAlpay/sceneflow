@@ -103,9 +103,10 @@
             🎭 Oyuncular
         </a>
 
-        <button type="button" class="cast-tab" disabled>
+        <a th:href="@{/director/projects/{id}/crew(id=${projectId})}"
+           class="cast-tab">
             👥 Prodüksiyon Ekibi
-        </button>
+        </a>
 
         <button type="button" class="cast-tab" disabled>
             🎥 Ekipman ve Kaynaklar
