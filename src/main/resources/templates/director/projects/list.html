@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Film Projelerim | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link active">
+            Film Projelerim
+        </a>
+
+        <a href="#" class="nav-link">Sahneler</a>
+        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+        <a th:href="@{/director/dashboard}">Prodüksiyon Merkezi</a>
+        <span>/</span>
+        <strong>Film Projelerim</strong>
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+            <span class="eyebrow">HİKÂYELERİNİZİN MERKEZİ</span>
+
+            <h1>Film Projelerim<span>.</span></h1>
+
+            <p>
+                Tüm prodüksiyonlarınızı görüntüleyin,
+                düzenleyin ve ilerlemelerini takip edin.
+            </p>
+        </div>
+
+        <a th:href="@{/director/projects/new}" class="primary-button">
+            + Yeni Film Projesi
+        </a>
+
+    </section>
+
+    <!-- BİLDİRİMLER -->
+
+    <div class="alert alert-success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- PROJE SAYISI -->
+
+    <section class="project-list-summary">
+
+        <div>
+            <span class="eyebrow">PRODÜKSİYON ARŞİVİ</span>
+
+            <h3>
+                Toplam
+                <span th:text="${#lists.size(projects)}">0</span>
+                Film Projesi
+            </h3>
+        </div>
+
+    </section>
+
+    <!-- BOŞ PROJE LİSTESİ -->
+
+    <div class="empty-state" th:if="${#lists.isEmpty(projects)}">
+
+        <span class="empty-icon">🎬</span>
+
+        <h3>Henüz film projeniz bulunmuyor.</h3>
+
+        <p>İlk projenizi oluşturarak hikâyenize hayat verin.</p>
+
+        <a th:href="@{/director/projects/new}"
+           class="primary-button empty-create-button">
+            + İlk Projemi Oluştur
+        </a>
+
+    </div>
+
+    <!-- PROJE KARTLARI -->
+
+    <section class="project-grid"
+             th:unless="${#lists.isEmpty(projects)}">
+
+        <article class="film-card" th:each="project : ${projects}">
+
+            <div class="film-card-image">
+
+                <div class="production-overlay"></div>
+
+                <span class="film-format"
+                      th:text="${project.filmType}">
+                    Uzun Metraj
+                </span>
+
+                <div class="film-image-title">
+
+                    <span th:text="${project.genre}">Dram</span>
+
+                    <h2 th:text="${project.title}">
+                        Film Adı
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="film-card-body">
+
+                <div class="film-card-status">
+
+                    <span class="status-badge"
+                          th:switch="${project.status.name()}">
+
+                        <span th:case="'PRE_PRODUCTION'">
+                            Çekim Öncesi Hazırlık
+                        </span>
+
+                        <span th:case="'IN_PRODUCTION'">
+                            Çekim Sürecinde
+                        </span>
+
+                        <span th:case="'POST_PRODUCTION'">
+                            Kurgu Aşamasında
+                        </span>
+
+                        <span th:case="'COMPLETED'">
+                            Tamamlandı
+                        </span>
+
+                        <span th:case="'CANCELLED'">
+                            İptal Edildi
+                        </span>
+
+                    </span>
+
+                </div>
+
+                <p class="film-description"
+                   th:text="${project.description}">
+                    Film açıklaması
+                </p>
+
+                <div class="film-information">
+
+                    <div>
+                        <small>Başlangıç Tarihi</small>
+
+                        <strong th:text="${#temporals.format(project.startDate, 'dd.MM.yyyy')}">
+                            01.01.2027
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Bitiş Tarihi</small>
+
+                        <strong th:text="${#temporals.format(project.endDate, 'dd.MM.yyyy')}">
+                            01.02.2027
+                        </strong>
+                    </div>
+
+                    <div class="film-budget">
+                        <small>Toplam Bütçe</small>
+
+                        <strong th:text="|₺ ${#numbers.formatDecimal(project.totalBudget, 1, 'POINT', 2, 'COMMA')}|">
+                            ₺ 0,00
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="film-card-actions">
+
+                    <a th:href="@{/director/projects/{id}(id=${project.id})}"
+                       class="primary-button">
+                        Proje Detayı →
+                    </a>
+
+                    <a th:href="@{/director/projects/{id}/edit(id=${project.id})}"
+                       class="secondary-button">
+                        Düzenle
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

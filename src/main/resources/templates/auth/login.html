@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap | SceneFlow</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <section class="visual-panel">
+
+        <div class="visual-overlay"></div>
+
+        <div class="visual-content">
+            <span class="visual-label">FİLM PRODÜKSİYON PLATFORMU</span>
+
+            <h1>Her büyük hikâye<br>bir planla başlar.</h1>
+
+            <p>
+                Sahnelerinizi planlayın, ekibinizi yönetin
+                ve prodüksiyonunuzu kontrol altında tutun.
+            </p>
+
+            <div class="visual-footer">
+                SCENEFLOW — FROM SCRIPT TO SCREEN
+            </div>
+        </div>
+
+    </section>
+
+    <section class="form-panel">
+
+        <div class="form-wrapper">
+
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎬</span>
+                Scene<span>Flow</span>
+            </a>
+
+            <span class="section-label">PRODÜKSİYONUNUZA DÖNÜN</span>
+
+            <h2>Tekrar hoş geldiniz.</h2>
+
+            <p class="form-description">
+                Çalışma alanınıza erişmek için giriş yapın.
+            </p>
+
+            <div class="alert alert-error" th:if="${param.error}">
+                E-posta veya şifre hatalı.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.registered}">
+                Hesabınız oluşturuldu. Giriş yapabilirsiniz.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.logout}">
+                Başarıyla çıkış yaptınız.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+
+                <div class="form-group">
+                    <label for="email">E-posta adresi</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="ornek@email.com"
+                           autocomplete="email"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Şifrenizi giriniz"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Giriş Yap →
+                </button>
+
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <p class="register-link">
+                Henüz hesabınız yok mu?
+                <a th:href="@{/register}">Hesap oluştur</a>
+            </p>
+
+            <footer class="form-footer">
+                © 2026 SceneFlow
+            </footer>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

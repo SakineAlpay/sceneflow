@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekip Merkezi | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/crew.css}">
+</head>
+<body>
+
+<!-- ÜST MENÜ -->
+
+<header class="navbar">
+
+    <a th:href="@{/crew/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+
+        <a th:href="@{/crew/dashboard}" class="nav-link active">
+            Ekip Merkezi
+        </a>
+
+        <a href="#" class="nav-link">Görevlerim</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Müsaitlik Durumum</a>
+        <a href="#" class="nav-link">Ekipmanlarım</a>
+        <a href="#" class="nav-link">Sorun Bildir</a>
+
+    </nav>
+
+    <div class="user-area">
+
+        <button type="button" class="notification-button"
+                title="Bildirimler">
+            ♧
+        </button>
+
+        <div class="user-avatar"
+             th:text="${#strings.substring(fullName, 0, 1)}">
+            E
+        </div>
+
+        <div class="user-info">
+            <span class="user-name" th:text="${fullName}">
+                Ekip Üyesi
+            </span>
+            <small>Ekip Üyesi</small>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-button">
+                Çıkış
+            </button>
+        </form>
+
+    </div>
+
+</header>
+
+<main class="dashboard-container">
+
+    <div class="welcome-bar">
+
+        <span class="eyebrow">
+            SCENEFLOW STUDIO / EKİP PANELİ
+        </span>
+
+        <p>
+            Hoş geldiniz,
+            <strong th:text="${fullName}">Ekip Üyesi</strong>
+        </p>
+
+    </div>
+
+    <!-- EKİP KARŞILAMA ALANI -->
+
+    <section class="crew-hero-grid">
+
+        <div class="crew-intro">
+
+            <span class="section-tag">
+                PRODÜKSİYONUN BİR PARÇASI OL
+            </span>
+
+            <h1>
+                Ekip<br>
+                Merkezi<span>.</span>
+            </h1>
+
+            <p>
+                Görevlerinizi takip edin, çekimlere hazırlanın
+                ve ekibinizle birlikte hikâyeye hayat verin.
+            </p>
+
+            <a href="#" class="primary-button">
+                Görevlerimi Gör →
+            </a>
+
+            <div class="intro-decoration"></div>
+
+        </div>
+
+        <div class="crew-banner">
+
+            <div class="production-overlay"></div>
+
+            <div class="crew-banner-content">
+
+                <span class="production-badge">
+                    EKİP ÇALIŞMA ALANI
+                </span>
+
+                <h2>
+                    Her sahnede<br>
+                    birlikte.
+                </h2>
+
+                <p>
+                    Büyük hikâyeler, güçlü ekiplerle hayat bulur.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- GÖREV İSTATİSTİKLERİ -->
+
+    <section class="crew-stats-grid">
+
+        <div class="crew-stat-card">
+
+            <span class="crew-stat-icon purple-icon">▤</span>
+
+            <div>
+                <small>Toplam Görev</small>
+                <strong>0</strong>
+            </div>
+
+        </div>
+
+        <div class="crew-stat-card">
+
+            <span class="crew-stat-icon yellow-icon">◷</span>
+
+            <div>
+                <small>Bekleyen Görev</small>
+                <strong>0</strong>
+            </div>
+
+        </div>
+
+        <div class="crew-stat-card">
+
+            <span class="crew-stat-icon coral-icon">↻</span>
+
+            <div>
+                <small>Devam Eden</small>
+                <strong>0</strong>
+            </div>
+
+        </div>
+
+        <div class="crew-stat-card">
+
+            <span class="crew-stat-icon green-icon">✓</span>
+
+            <div>
+                <small>Tamamlanan</small>
+                <strong>0</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- EKİP ARAÇLARI -->
+
+    <section class="quick-access">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ÇALIŞMA ALANINIZ</span>
+                <h2>Ekip Araçları</h2>
+            </div>
+        </div>
+
+        <div class="tools-grid">
+
+            <a href="#" class="tool-card coral-card">
+
+                <span class="tool-icon">✓</span>
+
+                <h3>Görevlerim</h3>
+
+                <p>
+                    Size atanan görevleri görüntüleyin ve
+                    görev durumlarını güncelleyin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+            <a href="#" class="tool-card purple-card">
+
+                <span class="tool-icon">📅</span>
+
+                <h3>Çekim Takvimim</h3>
+
+                <p>
+                    Katılacağınız çekimleri, tarihleri ve
+                    çekim konumlarını takip edin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+            <a href="#" class="tool-card yellow-card">
+
+                <span class="tool-icon">◷</span>
+
+                <h3>Müsaitlik Durumum</h3>
+
+                <p>
+                    Çekimler için uygun olduğunuz
+                    tarih ve saatleri belirleyin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+            <a href="#" class="tool-card green-card">
+
+                <span class="tool-icon">🎥</span>
+
+                <h3>Ekipmanlarım</h3>
+
+                <p>
+                    Kullanımınıza ayrılan prodüksiyon
+                    ekipmanlarını görüntüleyin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+            <a href="#" class="tool-card blue-card">
+
+                <span class="tool-icon">!</span>
+
+                <h3>Sorun Bildir</h3>
+
+                <p>
+                    Çekim sırasında karşılaştığınız
+                    sorunları yönetmeninize iletin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+            <a href="#" class="tool-card dark-card">
+
+                <span class="tool-icon">↗</span>
+
+                <h3>Görev İlerlemem</h3>
+
+                <p>
+                    Tamamladığınız görevleri ve
+                    çalışma ilerlemenizi takip edin.
+                </p>
+
+                <span class="tool-arrow">↗</span>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- YAKLAŞAN GÖREVLER -->
+
+    <section class="schedule-section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">GÖREV TAKİBİ</span>
+                <h2>Yaklaşan Görevlerim</h2>
+            </div>
+
+            <a href="#" class="text-link">
+                Tüm Görevler →
+            </a>
+
+        </div>
+
+        <div class="empty-state">
+
+            <span class="empty-icon">📋</span>
+
+            <h3>Henüz atanmış göreviniz yok.</h3>
+
+            <p>
+                Yönetmeniniz tarafından atanan görevler
+                burada görüntülenecektir.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

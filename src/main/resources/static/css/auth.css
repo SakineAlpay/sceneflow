@@ -1,0 +1,324 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root {
+    --cream: #f8f5ed;
+    --white: #ffffff;
+    --dark: #17191c;
+    --muted: #77746e;
+    --coral: #ff786e;
+    --coral-hover: #ed645a;
+    --purple: #8956df;
+    --border: #dedbd3;
+    --green: #287d48;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+}
+
+.auth-container {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 100vh;
+}
+
+/* SOL GÖRSEL ALAN */
+
+.visual-panel {
+    position: relative;
+    min-height: 100vh;
+    background-color: #17191c;
+    background-image: url('../images/auth-background.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.05),
+            rgba(0, 0, 0, 0.85)
+    );
+}
+
+.visual-content {
+    position: relative;
+    z-index: 1;
+    padding: 65px;
+    color: var(--white);
+    width: 100%;
+}
+
+.visual-label {
+    display: inline-block;
+    background: #dfff65;
+    color: #17191c;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 24px;
+}
+
+.visual-content h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(38px, 4.5vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+}
+
+.visual-content p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #dedede;
+    max-width: 420px;
+}
+
+.visual-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    margin-top: 45px;
+    padding-top: 22px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* SAĞ FORM ALANI */
+
+.form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    text-decoration: none;
+    color: var(--dark);
+    margin-bottom: 55px;
+}
+
+.brand span:not(.brand-icon) {
+    color: var(--coral);
+}
+
+.brand-icon {
+    font-size: 28px;
+    margin-right: 6px;
+}
+
+.section-label {
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.form-wrapper h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 42px;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-top: 12px;
+    margin-bottom: 14px;
+}
+
+.form-description {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+/* FORM ELEMANLARI */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fffdf8;
+    color: var(--dark);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(137, 86, 223, 0.12);
+}
+
+.form-group input::placeholder {
+    color: #a09e98;
+}
+
+.primary-button {
+    width: 100%;
+    padding: 16px;
+    background: var(--coral);
+    color: #17191c;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    background: var(--coral-hover);
+    transform: translateY(-1px);
+}
+
+/* BİLDİRİMLER */
+
+.alert {
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.alert-error {
+    background: #ffe4e2;
+    color: #ae302c;
+    border: 1px solid #ffc4bf;
+}
+
+.alert-success {
+    background: #e2f5e7;
+    color: var(--green);
+    border: 1px solid #b9dfc3;
+}
+
+.field-error {
+    font-size: 12px;
+    color: #ae302c;
+    margin-top: 6px;
+}
+
+/* ALT ALAN */
+
+.auth-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+}
+
+.register-link {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.register-link a {
+    color: var(--purple);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 45px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* RESPONSIVE TASARIM */
+
+@media (max-width: 900px) {
+
+    .auth-container {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .visual-content {
+        padding: 35px;
+    }
+
+    .form-panel {
+        padding: 30px;
+    }
+
+    .form-wrapper h2 {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .visual-panel {
+        min-height: 300px;
+    }
+
+    .visual-content {
+        padding: 30px;
+    }
+
+    .visual-content h1 {
+        font-size: 36px;
+    }
+
+    .visual-footer {
+        display: none;
+    }
+
+    .form-panel {
+        padding: 35px 24px;
+    }
+
+    .brand {
+        margin-bottom: 30px;
+    }
+}

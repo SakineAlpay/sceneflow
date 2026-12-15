@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Yeni Film Projesi | SceneFlow</title>
+
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/projects.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+  <a th:href="@{/director/dashboard}" class="brand">
+    <span class="brand-icon">🎬</span>
+    Scene<span class="brand-accent">Flow</span>
+  </a>
+
+  <nav class="navigation">
+
+    <a th:href="@{/director/dashboard}" class="nav-link">
+      Prodüksiyon Merkezi
+    </a>
+
+    <a th:href="@{/director/projects}" class="nav-link active">
+      Film Projelerim
+    </a>
+
+    <a href="#" class="nav-link">Sahneler</a>
+    <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+    <a href="#" class="nav-link">Çekim Takvimi</a>
+    <a href="#" class="nav-link">Bütçe</a>
+    <a href="#" class="nav-link">AI Test Merkezi</a>
+
+  </nav>
+
+  <form th:action="@{/logout}" method="post">
+    <button type="submit" class="logout-button">
+      Çıkış
+    </button>
+  </form>
+
+</header>
+
+<main class="project-container">
+
+  <div class="breadcrumb">
+
+    <a th:href="@{/director/dashboard}">
+      Prodüksiyon Merkezi
+    </a>
+
+    <span>/</span>
+
+    <a th:href="@{/director/projects}">
+      Film Projelerim
+    </a>
+
+    <span>/</span>
+
+    <strong>Yeni Proje</strong>
+
+  </div>
+
+  <section class="project-page-heading">
+
+    <div>
+      <span class="eyebrow">YENİ BİR HİKÂYE</span>
+
+      <h1>Yeni Film Projesi<span>.</span></h1>
+
+      <p>
+        Hikâyenizin temelini oluşturun ve
+        prodüksiyon yolculuğunuza başlayın.
+      </p>
+    </div>
+
+    <a th:href="@{/director/projects}"
+       class="secondary-button">
+      ← Projelerime Dön
+    </a>
+
+  </section>
+
+  <div class="project-form-layout">
+
+    <!-- PROJE FORMU -->
+
+    <section class="project-form-card">
+
+      <div class="form-card-heading">
+
+        <span class="form-step">01</span>
+
+        <div>
+          <h2>Proje Bilgileri</h2>
+          <p>Filminizin temel bilgilerini belirleyin.</p>
+        </div>
+
+      </div>
+
+      <div class="alert alert-error"
+           th:if="${error}"
+           th:text="${error}">
+      </div>
+
+      <form th:action="@{/director/projects/new}"
+            th:object="${projectRequest}"
+            method="post">
+
+        <!-- FİLM ADI -->
+
+        <div class="project-form-group">
+
+          <label for="title">
+            Film Adı <span>*</span>
+          </label>
+
+          <input type="text"
+                 id="title"
+                 th:field="*{title}"
+                 placeholder="Örn. Midnight"
+                 minlength="2"
+                 maxlength="150"
+                 required>
+
+          <p class="field-error"
+             th:errors="*{title}">
+          </p>
+
+        </div>
+
+        <!-- FİLM TÜRÜ VE FORMAT -->
+
+        <div class="form-row">
+
+          <div class="project-form-group">
+
+            <label for="genre">
+              Film Türü <span>*</span>
+            </label>
+
+            <select id="genre"
+                    th:field="*{genre}"
+                    required>
+
+              <option value="">Tür seçiniz</option>
+              <option value="Dram">Dram</option>
+              <option value="Gerilim">Gerilim</option>
+              <option value="Psikolojik Gerilim">
+                Psikolojik Gerilim
+              </option>
+              <option value="Aksiyon">Aksiyon</option>
+              <option value="Komedi">Komedi</option>
+              <option value="Korku">Korku</option>
+              <option value="Bilim Kurgu">Bilim Kurgu</option>
+              <option value="Fantastik">Fantastik</option>
+              <option value="Romantik">Romantik</option>
+              <option value="Belgesel">Belgesel</option>
+              <option value="Macera">Macera</option>
+              <option value="Diğer">Diğer</option>
+
+            </select>
+
+            <p class="field-error"
+               th:errors="*{genre}">
+            </p>
+
+          </div>
+
+          <div class="project-form-group">
+
+            <label for="filmType">
+              Film Formatı <span>*</span>
+            </label>
+
+            <select id="filmType"
+                    th:field="*{filmType}"
+                    required>
+
+              <option value="">Format seçiniz</option>
+              <option value="Uzun Metraj">Uzun Metraj</option>
+              <option value="Kısa Film">Kısa Film</option>
+              <option value="Dizi">Dizi</option>
+              <option value="Belgesel">Belgesel</option>
+              <option value="Reklam Filmi">Reklam Filmi</option>
+              <option value="Müzik Videosu">Müzik Videosu</option>
+
+            </select>
+
+            <p class="field-error"
+               th:errors="*{filmType}">
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- FİLM AÇIKLAMASI -->
+
+        <div class="project-form-group">
+
+          <label for="description">
+            Film Açıklaması <span>*</span>
+          </label>
+
+          <textarea id="description"
+                    th:field="*{description}"
+                    rows="5"
+                    maxlength="2000"
+                    placeholder="Filminizin hikâyesini ve konusunu anlatın..."
+                    required></textarea>
+
+          <small class="input-hint">
+            En fazla 2000 karakter.
+          </small>
+
+          <p class="field-error"
+             th:errors="*{description}">
+          </p>
+
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- PLANLAMA BİLGİLERİ -->
+
+        <div class="form-card-heading">
+
+          <span class="form-step purple-step">02</span>
+
+          <div>
+            <h2>Prodüksiyon Planlaması</h2>
+            <p>Projenizin tarihlerini ve bütçesini belirleyin.</p>
+          </div>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="project-form-group">
+
+            <label for="startDate">
+              Başlangıç Tarihi <span>*</span>
+            </label>
+
+            <input type="date"
+                   id="startDate"
+                   th:field="*{startDate}"
+                   required>
+
+            <p class="field-error"
+               th:errors="*{startDate}">
+            </p>
+
+          </div>
+
+          <div class="project-form-group">
+
+            <label for="endDate">
+              Bitiş Tarihi <span>*</span>
+            </label>
+
+            <input type="date"
+                   id="endDate"
+                   th:field="*{endDate}"
+                   required>
+
+            <p class="field-error"
+               th:errors="*{endDate}">
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- BÜTÇE -->
+
+        <div class="project-form-group">
+
+          <label for="totalBudget">
+            Toplam Proje Bütçesi (₺) <span>*</span>
+          </label>
+
+          <input type="number"
+                 id="totalBudget"
+                 th:field="*{totalBudget}"
+                 min="0"
+                 max="9999999999999.99"
+                 step="0.01"
+                 placeholder="0.00"
+                 required>
+
+          <small class="input-hint">
+            Prodüksiyon için ayırdığınız toplam bütçe.
+          </small>
+
+          <p class="field-error"
+             th:errors="*{totalBudget}">
+          </p>
+
+        </div>
+
+        <!-- FORM BUTONLARI -->
+
+        <div class="project-form-actions">
+
+          <a th:href="@{/director/projects}"
+             class="secondary-button">
+            Vazgeç
+          </a>
+
+          <button type="submit" class="primary-button">
+            Projeyi Oluştur →
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- SAĞ BİLGİ PANELİ -->
+
+    <aside class="project-sidebar">
+
+      <div class="project-visual-card">
+
+        <div class="project-visual-overlay"></div>
+
+        <div class="project-visual-content">
+
+                    <span class="production-badge">
+                        FROM SCRIPT TO SCREEN
+                    </span>
+
+          <h2>Her film bir fikirle başlar.</h2>
+
+          <p>
+            Fikrinizi planlayın.
+            Hikâyenizi hayata geçirin.
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="project-information-card">
+
+        <span class="eyebrow">BİLMENİZ GEREKENLER</span>
+
+        <h3>Prodüksiyon Yolculuğunuz</h3>
+
+        <div class="information-item">
+
+          <span>01</span>
+
+          <div>
+            <strong>Projenizi oluşturun</strong>
+            <p>Temel film bilgilerini ve bütçenizi belirleyin.</p>
+          </div>
+
+        </div>
+
+        <div class="information-item">
+
+          <span>02</span>
+
+          <div>
+            <strong>Sahnelerinizi planlayın</strong>
+            <p>Çekilecek sahneleri ve konumları oluşturun.</p>
+          </div>
+
+        </div>
+
+        <div class="information-item">
+
+          <span>03</span>
+
+          <div>
+            <strong>Ekibinizi oluşturun</strong>
+            <p>Oyuncuları, ekip üyelerini ve kaynakları belirleyin.</p>
+          </div>
+
+        </div>
+
+        <div class="information-item">
+
+          <span>04</span>
+
+          <div>
+            <strong>Çekime başlayın</strong>
+            <p>Çekim takviminizi ve görevlerinizi yönetin.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="project-tip">
+
+        <span>✦</span>
+
+        <div>
+          <strong>SceneFlow İpucu</strong>
+
+          <p>
+            Yeni projeler otomatik olarak çekim öncesi
+            hazırlık durumunda oluşturulur.
+          </p>
+        </div>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+  <footer class="dashboard-footer">
+
+    <span>© 2026 SceneFlow</span>
+    <span>FROM SCRIPT TO SCREEN</span>
+
+  </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${project.title + ' - SceneFlow'}">
+        Proje Detayı - SceneFlow
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link active">
+            Film Projelerim
+        </a>
+
+        <a href="#" class="nav-link">Sahneler</a>
+        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+
+        <a th:href="@{/director/dashboard}">Prodüksiyon Merkezi</a>
+
+        <span>/</span>
+
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+
+        <span>/</span>
+
+        <strong th:text="${project.title}">Film Adı</strong>
+
+    </div>
+
+    <div class="alert alert-success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- FİLM BANNER -->
+
+    <section class="project-detail-hero">
+
+        <div class="production-overlay"></div>
+
+        <div class="project-detail-content">
+
+            <span class="production-badge"
+                  th:switch="${project.status.name()}">
+
+                <span th:case="'PRE_PRODUCTION'">ÇEKİM ÖNCESİ HAZIRLIK</span>
+                <span th:case="'IN_PRODUCTION'">ÇEKİM SÜRECİNDE</span>
+                <span th:case="'POST_PRODUCTION'">KURGU AŞAMASINDA</span>
+                <span th:case="'COMPLETED'">TAMAMLANDI</span>
+                <span th:case="'CANCELLED'">İPTAL EDİLDİ</span>
+
+            </span>
+
+            <h1 th:text="${project.title}">Film Adı</h1>
+
+            <p>
+                <span th:text="${project.genre}">Dram</span>
+                ·
+                <span th:text="${project.filmType}">Uzun Metraj</span>
+            </p>
+
+            <div class="detail-hero-actions">
+
+                <a th:href="@{/director/projects/{id}/edit(id=${project.id})}"
+                   class="primary-button">
+                    Projeyi Düzenle
+                </a>
+
+                <a th:href="@{/director/projects}"
+                   class="secondary-button">
+                    ← Projelerime Dön
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PROJE İSTATİSTİKLERİ -->
+
+    <section class="project-detail-stats">
+
+        <div class="project-stat-card">
+
+            <span class="eyebrow">BAŞLANGIÇ TARİHİ</span>
+
+            <strong th:text="${#temporals.format(project.startDate, 'dd.MM.yyyy')}">
+                01.01.2027
+            </strong>
+
+        </div>
+
+        <div class="project-stat-card">
+
+            <span class="eyebrow">BİTİŞ TARİHİ</span>
+
+            <strong th:text="${#temporals.format(project.endDate, 'dd.MM.yyyy')}">
+                01.02.2027
+            </strong>
+
+        </div>
+
+        <div class="project-stat-card">
+
+            <span class="eyebrow">TOPLAM BÜTÇE</span>
+
+            <strong th:text="|₺ ${#numbers.formatDecimal(project.totalBudget, 1, 'POINT', 2, 'COMMA')}|">
+                ₺ 0,00
+            </strong>
+
+        </div>
+
+    </section>
+
+    <!-- PROJE BİLGİLERİ -->
+
+    <section class="project-description-card">
+
+        <span class="eyebrow">HİKÂYENİN TEMELİ</span>
+
+        <h2>Film Hakkında</h2>
+
+        <p th:text="${project.description}">
+            Film açıklaması
+        </p>
+
+        <div class="project-record-info">
+
+            <span>
+                Oluşturulma:
+                <strong th:text="${#temporals.format(project.createdAt, 'dd.MM.yyyy HH:mm')}">
+                </strong>
+            </span>
+
+            <span>
+                Son güncelleme:
+                <strong th:text="${#temporals.format(project.updatedAt, 'dd.MM.yyyy HH:mm')}">
+                </strong>
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- PROJE MODÜLLERİ -->
+
+    <section class="quick-access">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PRODÜKSİYON YÖNETİMİ</span>
+                <h2>Proje Araçları</h2>
+            </div>
+        </div>
+
+        <div class="tools-grid">
+
+            <a href="#" class="tool-card coral-card">
+                <span class="tool-icon">🎬</span>
+                <h3>Sahneler</h3>
+                <p>Filminizin sahnelerini oluşturun ve düzenleyin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card purple-card">
+                <span class="tool-icon">👥</span>
+                <h3>Oyuncular ve Ekip</h3>
+                <p>Prodüksiyon ekibinizi ve oyuncularınızı yönetin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card yellow-card">
+                <span class="tool-icon">📅</span>
+                <h3>Çekim Takvimi</h3>
+                <p>Çekim tarihlerini ve konumlarını planlayın.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card green-card">
+                <span class="tool-icon">₺</span>
+                <h3>Bütçe Yönetimi</h3>
+                <p>Projenizin harcamalarını takip edin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card blue-card">
+                <span class="tool-icon">✓</span>
+                <h3>Görev Yönetimi</h3>
+                <p>Ekibinize görevler atayın.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card dark-card">
+                <span class="tool-icon">🎥</span>
+                <h3>Ekipman Yönetimi</h3>
+                <p>Prodüksiyon kaynaklarını planlayın.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- PROJE SİLME -->
+
+    <section class="danger-zone">
+
+        <div>
+            <h3>Projeyi Sil</h3>
+
+            <p>
+                Bu işlem film projenizi kalıcı olarak siler.
+                İşlem geri alınamaz.
+            </p>
+        </div>
+
+        <form th:action="@{/director/projects/{id}/delete(id=${project.id})}"
+              method="post"
+              onsubmit="return confirm('Bu film projesini silmek istediğinize emin misiniz?');">
+
+            <button type="submit" class="danger-button">
+                Projeyi Sil
+            </button>
+
+        </form>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

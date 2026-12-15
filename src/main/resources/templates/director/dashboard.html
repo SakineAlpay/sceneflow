@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prodüksiyon Merkezi | SceneFlow</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+
+<!-- ÜST MENÜ -->
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+        <a th:href="@{/director/dashboard}" class="nav-link active">
+            Prodüksiyon Merkezi
+        </a>
+        <a th:href="@{/director/projects}" class="nav-link">
+            Film Projelerim
+        </a>
+
+        <a href="#" class="nav-link">Sahneler</a>
+        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
+        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+    </nav>
+
+    <div class="user-area">
+
+        <button class="notification-button" title="Bildirimler">
+            ♧
+        </button>
+
+        <div class="user-avatar"
+             th:text="${#strings.substring(fullName, 0, 1)}">
+            A
+        </div>
+
+        <div class="user-info">
+            <span class="user-name" th:text="${fullName}">
+                Yönetmen
+            </span>
+            <small>Yönetmen</small>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-button">
+                Çıkış
+            </button>
+        </form>
+
+    </div>
+
+</header>
+
+<!-- ANA İÇERİK -->
+
+<main class="dashboard-container">
+
+    <div class="welcome-bar">
+        <span class="eyebrow">SCENEFLOW STUDIO / YÖNETMEN PANELİ</span>
+
+        <p>
+            Hoş geldiniz,
+            <strong th:text="${fullName}">Yönetmen</strong>
+        </p>
+    </div>
+
+    <!-- PRODÜKSİYON MERKEZİ -->
+
+    <section class="hero-grid">
+
+        <div class="intro-card">
+
+            <span class="section-tag">PRODÜKSİYON YÖNETİMİ</span>
+
+            <h1>
+                Prodüksiyon<br>
+                Merkezi<span>.</span>
+            </h1>
+
+            <p>
+                Film projelerinizi, ekibinizi, çekim takviminizi,
+                kaynaklarınızı ve bütçenizi tek bir platformdan yönetin.
+            </p>
+
+            <a th:href="@{/director/projects/new}"
+               class="primary-button">
+                + Yeni Proje
+            </a>
+
+            <div class="intro-decoration"></div>
+
+        </div>
+
+        <!-- AKTİF PRODÜKSİYON -->
+
+        <div class="featured-production">
+
+            <div class="production-overlay"></div>
+
+            <div class="production-content">
+
+                <span class="production-badge">
+                    ÖRNEK PRODÜKSİYON
+                </span>
+
+                <h2>Midnight</h2>
+
+                <p>Psikolojik Gerilim · Uzun Metraj</p>
+
+                <a th:href="@{/director/projects}" class="detail-button">
+                    ▷ Projelerimi Gör
+                </a>
+
+            </div>
+
+            <div class="production-caption">
+                Gece yarısı başlayan bir hikâye,
+                karanlığın ardındaki sırları gün yüzüne çıkarır.
+            </div>
+
+        </div>
+
+        <!-- PROJE İLERLEMESİ -->
+
+        <div class="progress-card">
+
+            <div class="card-heading">
+                <h3>Proje İlerlemesi</h3>
+                <span>Henüz proje oluşturulmadı</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" style="width: 0"></div>
+            </div>
+
+            <div class="metrics-grid">
+
+                <div class="metric">
+                    <span class="metric-icon">▤</span>
+                    <div>
+                        <strong>0 / 0</strong>
+                        <small>Sahne Çekildi</small>
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-icon">▦</span>
+                    <div>
+                        <strong>0</strong>
+                        <small>Planlanan Çekim</small>
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-icon">♙</span>
+                    <div>
+                        <strong>0</strong>
+                        <small>Ekip Üyesi</small>
+                    </div>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-icon">◉</span>
+                    <div>
+                        <strong>0%</strong>
+                        <small>Bütçe Kullanımı</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- HIZLI ERİŞİM -->
+
+    <section class="quick-access">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ÇALIŞMA ALANINIZ</span>
+                <h2>Prodüksiyon Araçları</h2>
+            </div>
+        </div>
+
+        <div class="tools-grid">
+
+            <a href="#" class="tool-card coral-card">
+                <span class="tool-icon">🎬</span>
+                <h3>Sahne Yönetimi</h3>
+                <p>Sahneleri oluşturun ve çekim durumlarını takip edin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card purple-card">
+                <span class="tool-icon">👥</span>
+                <h3>Oyuncular ve Kaynaklar</h3>
+                <p>Ekibinizi, oyuncularınızı ve ekipmanlarınızı yönetin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card yellow-card">
+                <span class="tool-icon">📅</span>
+                <h3>Çekim Takvimi</h3>
+                <p>Çekimleri planlayın ve zaman çakışmalarını önleyin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card green-card">
+                <span class="tool-icon">₺</span>
+                <h3>Bütçe Yönetimi</h3>
+                <p>Prodüksiyon giderlerini ve bütçenizi takip edin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card blue-card">
+                <span class="tool-icon">✓</span>
+                <h3>Görev Yönetimi</h3>
+                <p>Ekip üyelerine görev atayın ve ilerlemelerini izleyin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+            <a href="#" class="tool-card dark-card">
+                <span class="tool-icon">✦</span>
+                <h3>AI Test Merkezi</h3>
+                <p>Otomatik testleri ve CI/CD sonuçlarını inceleyin.</p>
+                <span class="tool-arrow">↗</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- YAKLAŞAN ÇEKİMLER -->
+
+    <section class="schedule-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PLANLAMA</span>
+                <h2>Yaklaşan Çekimler</h2>
+            </div>
+
+            <a href="#" class="text-link">Takvimi Gör →</a>
+        </div>
+
+        <div class="empty-state">
+            <span class="empty-icon">📅</span>
+            <h3>Henüz planlanmış çekim yok.</h3>
+            <p>İlk film projenizi oluşturarak planlamaya başlayabilirsiniz.</p>
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

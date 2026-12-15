@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesap Oluştur | SceneFlow</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <section class="visual-panel">
+
+        <div class="visual-overlay"></div>
+
+        <div class="visual-content">
+
+            <span class="visual-label">
+                FİLM PRODÜKSİYON PLATFORMU
+            </span>
+
+            <h1>Hikâyenizin<br>ilk sahnesi burada.</h1>
+
+            <p>
+                Ekibinizi oluşturun, çekimlerinizi planlayın
+                ve fikirlerinizi hayata geçirin.
+            </p>
+
+            <div class="visual-footer">
+                SCENEFLOW — FROM SCRIPT TO SCREEN
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="form-panel">
+
+        <div class="form-wrapper">
+
+            <a th:href="@{/}" class="brand">
+                <span class="brand-icon">🎬</span>
+                Scene<span>Flow</span>
+            </a>
+
+            <span class="section-label">
+                YENİ BİR BAŞLANGIÇ
+            </span>
+
+            <h2>Hesabınızı oluşturun.</h2>
+
+            <p class="form-description">
+                Prodüksiyon dünyasına ilk adımınızı atın.
+            </p>
+
+            <div class="alert alert-error"
+                 th:if="${error}"
+                 th:text="${error}">
+            </div>
+
+            <form th:action="@{/register}"
+                  th:object="${registerRequest}"
+                  method="post">
+
+                <div class="form-group">
+                    <label for="fullName">Ad Soyad</label>
+
+                    <input type="text"
+                           id="fullName"
+                           th:field="*{fullName}"
+                           placeholder="Adınızı ve soyadınızı giriniz"
+                           autocomplete="name"
+                           required>
+
+                    <p class="field-error"
+                       th:errors="*{fullName}">
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-posta adresi</label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           placeholder="ornek@email.com"
+                           autocomplete="email"
+                           required>
+
+                    <p class="field-error"
+                       th:errors="*{email}">
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Kullanıcı rolü</label>
+
+                    <select id="role"
+                            th:field="*{role}"
+                            required>
+
+                        <option value="">Rolünüzü seçiniz</option>
+
+                        <option value="DIRECTOR">
+                            Yönetmen
+                        </option>
+
+                        <option value="CREW_MEMBER">
+                            Ekip Üyesi
+                        </option>
+
+                    </select>
+
+                    <p class="field-error"
+                       th:errors="*{role}">
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="En az 8 karakter"
+                           autocomplete="new-password"
+                           minlength="8"
+                           maxlength="64"
+                           required>
+
+                    <p class="field-error"
+                       th:errors="*{password}">
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">
+                        Şifre Tekrarı
+                    </label>
+
+                    <input type="password"
+                           id="confirmPassword"
+                           name="confirmPassword"
+                           placeholder="Şifrenizi tekrar giriniz"
+                           autocomplete="new-password"
+                           required>
+
+                    <p class="field-error"
+                       th:errors="*{confirmPassword}">
+                    </p>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Hesap Oluştur →
+                </button>
+
+            </form>
+
+            <div class="auth-divider"></div>
+
+            <p class="register-link">
+                Zaten hesabınız var mı?
+                <a th:href="@{/login}">Giriş yap</a>
+            </p>
+
+            <footer class="form-footer">
+                © 2026 SceneFlow
+            </footer>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>
