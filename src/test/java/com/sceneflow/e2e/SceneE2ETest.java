@@ -1,5 +1,6 @@
-package com.sceneflow;
+package com.sceneflow.e2e;
 
+import com.sceneflow.TestcontainersConfiguration;
 import com.sceneflow.entity.FilmProject;
 import com.sceneflow.entity.User;
 import com.sceneflow.enums.ProjectStatus;
