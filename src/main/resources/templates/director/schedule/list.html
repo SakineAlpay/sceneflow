@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çekim Takvimi | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/scenes.css}">
+    <link rel="stylesheet" th:href="@{/css/schedule.css}">
+</head>
+<body>
+
+<header class="navbar">
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link">
+            Film Projelerim
+        </a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link">Sahneler</a>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="nav-link">Oyuncular ve Kaynaklar</a>
+
+        <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
+           class="nav-link active">Çekim Takvimi</a>
+
+        <a href="#" class="nav-link">Bütçe</a>
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}(id=${projectId})}"
+           th:text="${project.title}"></a>
+
+        <span>/</span>
+        <strong>Çekim Takvimi</strong>
+    </div>
+
+    <section class="project-page-heading">
+        <div>
+            <h1>Çekim Takvimi<span>.</span></h1>
+            <p th:text="${project.title}"></p>
+        </div>
+
+        <a th:href="@{/director/projects/{id}/schedule/new(id=${projectId})}"
+           class="primary-button">
+            + Yeni Çekim Planı
+        </a>
+    </section>
+
+    <div class="alert alert-success"
+         th:if="${success}" th:text="${success}"></div>
+
+    <div class="alert alert-error"
+         th:if="${error}" th:text="${error}"></div>
+
+    <section class="schedule-stats">
+
+        <div class="schedule-stat total-stat">
+            <span>Toplam Çekim</span>
+            <strong th:text="${#lists.size(schedules)}">0</strong>
+        </div>
+
+        <div class="schedule-stat planned-stat">
+            <span>Planlanan Çekim</span>
+            <strong th:text="${plannedCount}">0</strong>
+        </div>
+
+        <div class="schedule-stat completed-stat">
+            <span>Tamamlanan Çekim</span>
+            <strong th:text="${completedCount}">0</strong>
+        </div>
+
+    </section>
+
+    <section class="calendar-card">
+
+        <div class="calendar-heading">
+
+            <h2 th:text="${monthTitle}">Aralık 2026</h2>
+
+            <div class="calendar-navigation">
+
+                <a th:href="@{/director/projects/{id}/schedule(
+                   id=${projectId},month=${previousMonth})}"
+                   aria-label="Önceki ay"
+                   class="secondary-button">‹</a>
+
+                <a th:href="@{/director/projects/{id}/schedule(
+                   id=${projectId},month=${#temporals.format(today,'yyyy-MM')})}"
+                   class="secondary-button">Bugün</a>
+
+                <a th:href="@{/director/projects/{id}/schedule(
+                   id=${projectId},month=${nextMonth})}"
+                   aria-label="Sonraki ay"
+                   class="secondary-button">›</a>
+
+            </div>
+        </div>
+
+        <div class="calendar-scroll">
+
+            <div class="calendar-weekdays">
+                <span>Pzt</span>
+                <span>Sal</span>
+                <span>Çar</span>
+                <span>Per</span>
+                <span>Cum</span>
+                <span>Cmt</span>
+                <span>Paz</span>
+            </div>
+
+            <div class="calendar-grid">
+
+                <div class="calendar-day"
+                     th:each="entry : ${calendarDays}"
+                     th:classappend="${entry.key.equals(today) ? 'today' :
+                     (entry.key.monthValue != selectedMonth.monthValue ?
+                     'other-month' : '')}">
+
+                    <span class="day-number"
+                          th:text="${entry.key.dayOfMonth}">1</span>
+
+                    <a class="calendar-event"
+                       th:each="schedule : ${entry.value}"
+                       th:classappend="${schedule.status.name()}"
+                       th:href="@{/director/projects/{pid}/schedule/{sid}/edit(
+                       pid=${projectId},sid=${schedule.id})}">
+
+                        <small th:text="${#temporals.format(schedule.startAt,'HH:mm')}">
+                        </small>
+
+                        <strong th:text="${schedule.scene.title}"></strong>
+
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <section class="schedule-list">
+
+        <h2>Çekim Planları</h2>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(schedules)}">
+            <span class="empty-icon">📅</span>
+            <h3>Henüz çekim planı oluşturulmadı.</h3>
+            <p>Bir sahne seçerek ilk çekim tarihini belirleyin.</p>
+        </div>
+
+        <article class="schedule-list-card"
+                 th:each="schedule : ${schedules}">
+
+            <div class="schedule-date">
+
+                <strong th:text="${#temporals.format(schedule.startAt,'dd')}">
+                    18
+                </strong>
+
+                <span th:text="${#temporals.format(schedule.startAt,'MMM yyyy')}">
+                </span>
+
+            </div>
+
+            <div class="schedule-info">
+
+                <span class="scene-number"
+                      th:text="|SAHNE ${schedule.scene.sceneNumber}|">
+                </span>
+
+                <h3 th:text="${schedule.scene.title}"></h3>
+
+                <p th:text="|📍 ${schedule.scene.location}|"></p>
+
+                <p>
+                    <span th:text="${#temporals.format(schedule.startAt,'dd.MM.yyyy HH:mm')}">
+                    </span>
+                    —
+                    <span th:text="${#temporals.format(schedule.endAt,'dd.MM.yyyy HH:mm')}">
+                    </span>
+                </p>
+
+                <p th:if="${schedule.notes != null and !schedule.notes.isBlank()}"
+                   th:text="${schedule.notes}"></p>
+
+            </div>
+
+            <span class="scene-status"
+                  th:classappend="${schedule.status.name()}"
+                  th:text="${statusLabels[schedule.status]}"></span>
+
+            <div class="schedule-actions">
+
+                <a class="secondary-button"
+                   th:href="@{/director/projects/{pid}/schedule/{sid}/edit(
+                   pid=${projectId},sid=${schedule.id})}">
+                    Düzenle
+                </a>
+
+                <form method="post"
+                      th:action="@{/director/projects/{pid}/schedule/{sid}/delete(
+                      pid=${projectId},sid=${schedule.id})}"
+                      onsubmit="return confirm('Bu çekim planı silinsin mi?');">
+
+                    <button type="submit" class="danger-button">
+                        Sil
+                    </button>
+
+                </form>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <footer class="dashboard-footer">
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

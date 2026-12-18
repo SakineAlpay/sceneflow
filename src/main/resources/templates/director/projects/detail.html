@@ -34,7 +34,8 @@
            class="nav-link">Sahneler</a>
         <a th:href="@{/director/projects/{id}/cast(id=${project.id})}"
            class="nav-link">Oyuncular ve Kaynaklar</a>
-        <a href="#" class="nav-link">Çekim Takvimi</a>
+        <a th:href="@{/director/projects/{id}/schedule(id=${project.id})}"
+           class="nav-link">Çekim Takvimi</a>
         <a href="#" class="nav-link">Bütçe</a>
         <a href="#" class="nav-link">AI Test Merkezi</a>
 
@@ -212,12 +213,14 @@
                 <span class="tool-arrow">↗</span>
             </a>
 
-            <a href="#" class="tool-card yellow-card">
+            <a th:href="@{/director/projects/{id}/schedule(id=${project.id})}"
+               class="tool-card yellow-card">
                 <span class="tool-icon">📅</span>
                 <h3>Çekim Takvimi</h3>
                 <p>Çekim tarihlerini ve konumlarını planlayın.</p>
                 <span class="tool-arrow">↗</span>
             </a>
+
 
             <a href="#" class="tool-card green-card">
                 <span class="tool-icon">₺</span>

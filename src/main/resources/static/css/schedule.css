@@ -1,0 +1,240 @@
+.schedule-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 28px;
+}
+
+.schedule-stat {
+    padding: 26px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.schedule-stat span {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.schedule-stat strong {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 38px;
+}
+
+.total-stat {
+    background: #eee5fc;
+    color: #7544bd;
+}
+
+.planned-stat {
+    background: #ffedc8;
+    color: #95651f;
+}
+
+.completed-stat {
+    background: #dff1e1;
+    color: #247746;
+}
+
+.calendar-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 35px;
+}
+
+.calendar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.calendar-heading h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 29px;
+    text-transform: capitalize;
+}
+
+.calendar-navigation {
+    display: flex;
+    gap: 10px;
+}
+
+.calendar-scroll {
+    overflow-x: auto;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-width: 680px;
+}
+
+.calendar-weekdays {
+    background: #f2eafb;
+    color: var(--purple);
+    border-radius: 8px 8px 0 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.calendar-weekdays span {
+    padding: 16px 5px;
+}
+
+.calendar-day {
+    min-height: 115px;
+    padding: 10px;
+    border: 1px solid #eee9e2;
+    min-width: 0;
+}
+
+.day-number {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.calendar-day.other-month {
+    background: #f8f7f4;
+    color: #aaa;
+}
+
+.calendar-day.today {
+    background: #fff0e9;
+    border: 1px solid #ed9b89;
+}
+
+.calendar-event {
+    display: block;
+    background: #eee5fc;
+    color: #7544bd;
+    padding: 8px;
+    border-radius: 7px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.calendar-event small,
+.calendar-event strong {
+    display: block;
+}
+
+.calendar-event strong {
+    margin-top: 4px;
+}
+
+.calendar-event.IN_PROGRESS {
+    background: #ffe6c7;
+    color: #a65e15;
+}
+
+.calendar-event.COMPLETED {
+    background: #d7f2df;
+    color: #247746;
+}
+
+.calendar-event.POSTPONED {
+    background: #fff0b7;
+    color: #967000;
+}
+
+.calendar-event.CANCELLED {
+    background: #ffdddd;
+    color: #bd4444;
+    text-decoration: line-through;
+}
+
+.schedule-list {
+    margin-bottom: 35px;
+}
+
+.schedule-list > h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 27px;
+    margin-bottom: 20px;
+}
+
+.schedule-list-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 22px;
+    margin-bottom: 15px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.schedule-date {
+    background: #fff0dd;
+    color: #9b692a;
+    min-width: 97px;
+    text-align: center;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.schedule-date strong {
+    display: block;
+    font-size: 30px;
+}
+
+.schedule-date span {
+    font-size: 12px;
+}
+
+.schedule-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.schedule-info h3 {
+    margin: 7px 0;
+    font-size: 19px;
+}
+
+.schedule-info p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.schedule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 850px) {
+    .schedule-list-card {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .schedule-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .calendar-card {
+        padding: 15px;
+    }
+
+    .schedule-list-card {
+        padding: 16px;
+        gap: 14px;
+    }
+}

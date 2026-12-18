@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Çekim Planı | SceneFlow</title>
+
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/projects.css}">
+  <link rel="stylesheet" th:href="@{/css/scenes.css}">
+  <link rel="stylesheet" th:href="@{/css/schedule.css}">
+</head>
+
+<body>
+
+<header class="navbar">
+
+  <a th:href="@{/director/dashboard}" class="brand">
+    <span class="brand-icon">🎬</span>
+    Scene<span class="brand-accent">Flow</span>
+  </a>
+
+  <nav class="navigation">
+
+    <a th:href="@{/director/dashboard}" class="nav-link">
+      Prodüksiyon Merkezi
+    </a>
+
+    <a th:href="@{/director/projects}" class="nav-link">
+      Film Projelerim
+    </a>
+
+    <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
+       class="nav-link active">Çekim Takvimi</a>
+
+  </nav>
+
+  <form th:action="@{/logout}" method="post">
+    <button type="submit" class="logout-button">Çıkış</button>
+  </form>
+
+</header>
+
+<main class="project-container">
+
+  <div class="breadcrumb">
+
+    <a th:href="@{/director/projects}">Film Projelerim</a>
+    <span>/</span>
+
+    <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}">
+      Çekim Takvimi
+    </a>
+
+    <span>/</span>
+
+    <strong th:text="${editing ? 'Planı Düzenle' : 'Yeni Çekim Planı'}">
+    </strong>
+
+  </div>
+
+  <section class="project-page-heading">
+
+    <div>
+      <h1 th:text="${editing ? 'Çekim Planını Düzenle' : 'Yeni Çekim Planı'}">
+      </h1>
+      <p th:text="${project.title}"></p>
+    </div>
+
+    <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
+       class="secondary-button">← Takvime Dön</a>
+
+  </section>
+
+  <div class="scene-form-layout">
+
+    <section class="scene-form-card">
+
+      <h2>Çekim Bilgileri</h2>
+
+      <div class="alert alert-error"
+           th:if="${error}"
+           th:text="${error}"></div>
+
+      <div class="alert alert-error"
+           th:if="${#lists.isEmpty(scenes)}">
+
+        Çekim planı oluşturmak için önce bir sahne eklemelisiniz.
+
+        <a th:href="@{/director/projects/{id}/scenes/new(id=${projectId})}">
+          Sahne Oluştur
+        </a>
+
+      </div>
+
+      <form th:action="${editing}
+                  ? @{/director/projects/{pid}/schedule/{sid}/edit(
+                  pid=${projectId},sid=${scheduleId})}
+                  : @{/director/projects/{id}/schedule/new(id=${projectId})}"
+            th:object="${scheduleRequest}"
+            method="post">
+
+        <div class="scene-form-grid">
+
+          <div class="scene-form-group full-width">
+
+            <label for="sceneId">Çekilecek Sahne *</label>
+
+            <select id="sceneId"
+                    th:field="*{sceneId}" required>
+
+              <option value="">Sahne seçiniz</option>
+
+              <option th:each="scene : ${scenes}"
+                      th:value="${scene.id}"
+                      th:text="|Sahne ${scene.sceneNumber} - ${scene.title}|">
+              </option>
+
+            </select>
+
+            <small class="field-error"
+                   th:errors="*{sceneId}"></small>
+
+          </div>
+
+          <div class="scene-form-group">
+
+            <label for="startAt">Başlangıç Zamanı *</label>
+
+            <input type="datetime-local"
+                   id="startAt"
+                   th:field="*{startAt}"
+                   required>
+
+            <small class="field-error"
+                   th:errors="*{startAt}"></small>
+
+          </div>
+
+          <div class="scene-form-group">
+
+            <label for="endAt">Bitiş Zamanı *</label>
+
+            <input type="datetime-local"
+                   id="endAt"
+                   th:field="*{endAt}"
+                   required>
+
+            <small class="field-error"
+                   th:errors="*{endAt}"></small>
+
+          </div>
+
+          <div class="scene-form-group full-width">
+
+            <label for="status">Çekim Durumu *</label>
+
+            <select id="status"
+                    th:field="*{status}" required>
+
+              <option value="PLANNED">Planlandı</option>
+              <option value="IN_PROGRESS">Devam Ediyor</option>
+              <option value="COMPLETED">Tamamlandı</option>
+              <option value="POSTPONED">Ertelendi</option>
+              <option value="CANCELLED">İptal Edildi</option>
+
+            </select>
+
+            <small class="field-error"
+                   th:errors="*{status}"></small>
+
+          </div>
+
+          <div class="scene-form-group full-width">
+
+            <label for="notes">Çekim Notları</label>
+
+            <textarea id="notes"
+                      th:field="*{notes}"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Çekim hazırlıkları ve önemli notlar...">
+                        </textarea>
+
+            <small class="field-error"
+                   th:errors="*{notes}"></small>
+
+          </div>
+
+        </div>
+
+        <div class="scene-form-actions">
+
+          <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
+             class="secondary-button">
+            Vazgeç
+          </a>
+
+          <button type="submit"
+                  class="primary-button"
+                  th:disabled="${#lists.isEmpty(scenes)}"
+                  th:text="${editing ? 'Değişiklikleri Kaydet' : 'Çekim Planı Oluştur'}">
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <aside class="scene-form-sidebar">
+
+      <div class="scene-tip-card">
+
+        <h2>Proje Tarihleri</h2>
+
+        <p>Başlangıç</p>
+
+        <h3 th:text="${#temporals.format(project.startDate,'dd.MM.yyyy')}">
+        </h3>
+
+        <p>Bitiş</p>
+
+        <h3 th:text="${#temporals.format(project.endDate,'dd.MM.yyyy')}">
+        </h3>
+
+        <img th:src="@{/images/production-decoration.png}"
+             alt="Film prodüksiyonu">
+
+      </div>
+
+      <div class="scene-guide-card">
+
+        <h3>Planlama Kuralları</h3>
+
+        <ul>
+          <li>Çekim tarihleri proje tarihleri arasında olmalıdır.</li>
+          <li>Bitiş zamanı başlangıç zamanından sonra olmalıdır.</li>
+          <li>Aktif çekim planları birbiriyle çakışmamalıdır.</li>
+        </ul>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+</body>
+</html>
