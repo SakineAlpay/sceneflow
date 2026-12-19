@@ -102,9 +102,14 @@ class SceneE2ETest {
 
         ChromeOptions options = new ChromeOptions();
 
+
         options.addArguments("--window-size=1920,1080");
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--no-sandbox");
+
+        if (Boolean.getBoolean("selenium.headless")) {
+            options.addArguments("--headless=new");
+        }
 
         driver = new ChromeDriver(options);
 

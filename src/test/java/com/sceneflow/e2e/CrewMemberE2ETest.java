@@ -109,6 +109,10 @@ class CrewMemberE2ETest {
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--no-sandbox");
 
+        if (Boolean.getBoolean("selenium.headless")) {
+            options.addArguments("--headless=new");
+        }
+
         driver = new ChromeDriver(options);
 
         wait = new WebDriverWait(
