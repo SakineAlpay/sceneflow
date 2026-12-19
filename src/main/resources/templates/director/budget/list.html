@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bütçe Yönetimi | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/scenes.css}">
+    <link rel="stylesheet" th:href="@{/css/budget.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation">
+
+        <a th:href="@{/director/dashboard}" class="nav-link">
+            Prodüksiyon Merkezi
+        </a>
+
+        <a th:href="@{/director/projects}" class="nav-link">
+            Film Projelerim
+        </a>
+
+        <a th:href="@{/director/projects/{id}/scenes(id=${projectId})}"
+           class="nav-link">Sahneler</a>
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="nav-link">Oyuncular ve Kaynaklar</a>
+
+        <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
+           class="nav-link">Çekim Takvimi</a>
+
+        <a th:href="@{/director/projects/{id}/budget(id=${projectId})}"
+           class="nav-link active">Bütçe</a>
+
+        <a href="#" class="nav-link">AI Test Merkezi</a>
+
+    </nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}(id=${projectId})}"
+           th:text="${project.title}"></a>
+
+        <span>/</span>
+        <strong>Bütçe Yönetimi</strong>
+
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+            <h1>Bütçe Yönetimi<span>.</span></h1>
+            <p th:text="${project.title}"></p>
+        </div>
+
+        <a th:href="@{/director/projects/{id}/budget/new(id=${projectId})}"
+           class="primary-button">
+            + Yeni Harcama
+        </a>
+
+    </section>
+
+    <div class="alert alert-success"
+         th:if="${success}"
+         th:text="${success}"></div>
+
+    <div class="alert alert-error"
+         th:if="${error}"
+         th:text="${error}"></div>
+
+    <div class="alert alert-error" th:if="${summary.overBudget()}">
+
+        ⚠ Toplam bütçeniz aşıldı.
+        Ödenen ve bekleyen harcamalarınızı kontrol edin.
+
+    </div>
+
+    <section class="budget-stats">
+
+        <div class="budget-stat total-budget">
+
+            <span>Toplam Bütçe</span>
+
+            <strong th:text="|₺ ${#numbers.formatDecimal(summary.totalBudget(), 1, 'POINT', 2, 'COMMA')}|">
+            </strong>
+
+        </div>
+
+        <div class="budget-stat paid-budget">
+
+            <span>Ödenen Harcamalar</span>
+
+            <strong th:text="|₺ ${#numbers.formatDecimal(summary.paidAmount(), 1, 'POINT', 2, 'COMMA')}|">
+            </strong>
+
+        </div>
+
+        <div class="budget-stat pending-budget">
+
+            <span>Bekleyen Ödemeler</span>
+
+            <strong th:text="|₺ ${#numbers.formatDecimal(summary.pendingAmount(), 1, 'POINT', 2, 'COMMA')}|">
+            </strong>
+
+        </div>
+
+        <div class="budget-stat available-budget"
+             th:classappend="${summary.overBudget() ? 'over-budget' : ''}">
+
+            <span>Kullanılabilir Bütçe</span>
+
+            <strong th:text="|₺ ${#numbers.formatDecimal(summary.availableBudget(), 1, 'POINT', 2, 'COMMA')}|">
+            </strong>
+
+        </div>
+
+    </section>
+
+    <div class="budget-overview">
+
+        <section class="budget-card">
+
+            <h2>Bütçe Kullanımı</h2>
+
+            <div class="budget-usage-value">
+
+                <strong th:text="|%${#numbers.formatDecimal(usagePercentage,1,1)}|">
+                    %0
+                </strong>
+
+                <span>Ödenen ve bekleyen harcamalar</span>
+
+            </div>
+
+            <div class="budget-progress">
+
+                <div class="budget-progress-fill"
+                     th:classappend="${summary.overBudget() ? 'exceeded' : ''}"
+                     th:style="|width: ${progressWidth}%;|">
+                </div>
+
+            </div>
+
+            <div class="budget-balance">
+
+                <span>Planlanan toplam harcama</span>
+
+                <strong th:text="|₺ ${#numbers.formatDecimal(committedAmount, 1, 'POINT', 2, 'COMMA')}|">
+                </strong>
+
+            </div>
+
+            <div class="budget-balance">
+
+                <span>Ödemeler sonrası kalan</span>
+
+                <strong th:text="|₺ ${#numbers.formatDecimal(summary.remainingBudget(), 1, 'POINT', 2, 'COMMA')}|">
+                </strong>
+
+            </div>
+
+        </section>
+
+        <section class="budget-card">
+
+            <h2>Kategori Dağılımı</h2>
+
+            <div class="category-row"
+                 th:each="entry : ${categoryTotals}">
+
+                <span th:text="${entry.key.label}"></span>
+
+                <strong th:text="|₺ ${#numbers.formatDecimal(entry.value, 1, 'POINT', 2, 'COMMA')}|">
+                </strong>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="expense-section">
+
+        <div class="expense-heading">
+
+            <h2>Harcama Kayıtları</h2>
+
+            <span th:text="|${#lists.size(expenses)} kayıt|"></span>
+
+        </div>
+
+        <div class="empty-state"
+             th:if="${#lists.isEmpty(expenses)}">
+
+            <span class="empty-icon">💳</span>
+            <h3>Henüz harcama eklenmedi.</h3>
+            <p>İlk harcamanızı ekleyerek bütçenizi takip edin.</p>
+
+            <a th:href="@{/director/projects/{id}/budget/new(id=${projectId})}"
+               class="primary-button empty-create-button">
+                + Harcama Ekle
+            </a>
+
+        </div>
+
+        <div class="expense-table-wrapper"
+             th:unless="${#lists.isEmpty(expenses)}">
+
+            <table class="expense-table">
+
+                <thead>
+                <tr>
+                    <th>Harcama</th>
+                    <th>Kategori</th>
+                    <th>Tarih</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="expense : ${expenses}">
+
+                    <td>
+                        <strong th:text="${expense.title}"></strong>
+
+                        <small th:if="${expense.recipient != null and !expense.recipient.isBlank()}"
+                               th:text="${expense.recipient}"></small>
+
+                        <small th:if="${expense.notes != null and !expense.notes.isBlank()}"
+                               th:text="${expense.notes}"></small>
+                    </td>
+
+                    <td th:text="${expense.category.label}"></td>
+
+                    <td th:text="${#temporals.format(expense.expenseDate,'dd.MM.yyyy')}">
+                    </td>
+
+                    <td class="expense-amount"
+                        th:text="|₺ ${#numbers.formatDecimal(expense.amount, 1, 'POINT', 2, 'COMMA')}|">
+                    </td>
+
+                    <td>
+
+                        <span class="expense-status"
+                              th:classappend="${expense.status.name()}"
+                              th:text="${expense.status.label}">
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="expense-actions">
+
+                            <a class="secondary-button"
+                               th:href="@{/director/projects/{pid}/budget/{eid}/edit(
+                               pid=${projectId},eid=${expense.id})}">
+                                Düzenle
+                            </a>
+
+                            <form method="post"
+                                  th:action="@{/director/projects/{pid}/budget/{eid}/delete(
+                                  pid=${projectId},eid=${expense.id})}"
+                                  onsubmit="return confirm('Bu harcamayı silmek istediğinize emin misiniz?');">
+
+                                <button type="submit" class="danger-button">
+                                    Sil
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+
+        <span>© 2026 SceneFlow</span>
+        <span>FROM SCRIPT TO SCREEN</span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -36,7 +36,8 @@
         <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
            class="nav-link active">Çekim Takvimi</a>
 
-        <a href="#" class="nav-link">Bütçe</a>
+        <a th:href="@{/director/projects/{id}/budget(id=${projectId})}"
+           class="nav-link">Bütçe</a>
         <a href="#" class="nav-link">AI Test Merkezi</a>
     </nav>
 

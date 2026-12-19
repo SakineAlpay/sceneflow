@@ -36,7 +36,8 @@
            class="nav-link">Oyuncular ve Kaynaklar</a>
         <a th:href="@{/director/projects/{id}/schedule(id=${project.id})}"
            class="nav-link">Çekim Takvimi</a>
-        <a href="#" class="nav-link">Bütçe</a>
+        <a th:href="@{/director/projects/{id}/budget(id=${project.id})}"
+           class="nav-link">Bütçe</a>
         <a href="#" class="nav-link">AI Test Merkezi</a>
 
     </nav>
@@ -222,7 +223,8 @@
             </a>
 
 
-            <a href="#" class="tool-card green-card">
+            <a th:href="@{/director/projects/{id}/budget(id=${project.id})}"
+               class="tool-card green-card">
                 <span class="tool-icon">₺</span>
                 <h3>Bütçe Yönetimi</h3>
                 <p>Projenizin harcamalarını takip edin.</p>
