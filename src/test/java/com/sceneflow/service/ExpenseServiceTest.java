@@ -411,4 +411,84 @@ class ExpenseServiceTest {
 
         assertEquals(0, new BigDecimal(expected).compareTo(actual));
     }
+
+    @Test
+    void harcamaAdi150KarakterdenUzunOlmamali() {
+
+        request.setTitle("A".repeat(151));
+
+        assertInvalidExpense();
+    }
+
+    @Test
+    void ikiKarakterlikHarcamaAdiKabulEdilmeli() {
+
+        stubProject();
+
+        request.setTitle("AB");
+
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Expense result = expenseService.createExpense(
+                projectId, request, email);
+
+        assertEquals("AB", result.getTitle());
+    }
+
+    @Test
+    void yuzElliKarakterlikHarcamaAdiKabulEdilmeli() {
+
+        stubProject();
+
+        request.setTitle("A".repeat(150));
+
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Expense result = expenseService.createExpense(
+                projectId, request, email);
+
+        assertEquals(150, result.getTitle().length());
+    }
+
+    @Test
+    void maksimumTutariAsanHarcamaReddedilmeli() {
+
+        request.setAmount(new BigDecimal("10000000000000.00"));
+
+        assertInvalidExpense();
+    }
+
+    @Test
+    void yuzElliKarakterlikAliciBilgisiKabulEdilmeli() {
+
+        stubProject();
+
+        request.setRecipient("A".repeat(150));
+
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Expense result = expenseService.createExpense(
+                projectId, request, email);
+
+        assertEquals(150, result.getRecipient().length());
+    }
+
+    @Test
+    void ikiBinKarakterlikHarcamaNotuKabulEdilmeli() {
+
+        stubProject();
+
+        request.setNotes("A".repeat(2000));
+
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Expense result = expenseService.createExpense(
+                projectId, request, email);
+
+        assertEquals(2000, result.getNotes().length());
+    }
 }

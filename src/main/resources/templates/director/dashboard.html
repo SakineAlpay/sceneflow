@@ -29,7 +29,9 @@
         <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
         <a href="#" class="nav-link">Çekim Takvimi</a>
         <a href="#" class="nav-link">Bütçe</a>
-        <a href="#" class="nav-link">AI Test Merkezi</a>
+        <a th:href="@{/director/ai-tests}" class="nav-link">
+            AI Test Merkezi
+        </a>
     </nav>
 
     <div class="user-area">
@@ -230,9 +232,7 @@
                 <span class="tool-arrow">↗</span>
             </a>
 
-            <a href="#" class="tool-card dark-card">
-                <span class="tool-icon">✦</span>
-                <h3>AI Test Merkezi</h3>
+            <a th:href="@{/director/ai-tests}" class="tool-card dark-card">
                 <p>Otomatik testleri ve CI/CD sonuçlarını inceleyin.</p>
                 <span class="tool-arrow">↗</span>
             </a>

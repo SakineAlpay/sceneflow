@@ -340,6 +340,34 @@ class ExpenseIntegrationTest {
                 expenseRepository.countByFilmProjectId(projectId));
     }
 
+    @Test
+    void baskaProjeyeAitHarcamaSilinememeli() {
+
+        Expense saved = expenseService.createExpense(
+                projectId,
+                request,
+                directorEmail
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> expenseService.deleteExpense(
+                        otherProjectId,
+                        saved.getId(),
+                        otherDirectorEmail
+                )
+        );
+
+        assertTrue(
+                expenseRepository.findById(saved.getId()).isPresent()
+        );
+
+        assertEquals(
+                1,
+                expenseRepository.countByFilmProjectId(projectId)
+        );
+    }
+
     // Yardımcı metotlar
 
     private User createDirector(String email) {

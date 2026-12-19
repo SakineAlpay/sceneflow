@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Test Merkezi | SceneFlow</title>
+
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet" th:href="@{/css/projects.css}">
+  <link rel="stylesheet" th:href="@{/css/scenes.css}">
+  <link rel="stylesheet" th:href="@{/css/ai-tests.css}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+  <a th:href="@{/director/dashboard}" class="brand">
+
+    <span class="brand-icon">🎬</span>
+
+    Scene<span class="brand-accent">Flow</span>
+
+  </a>
+
+  <nav class="navigation">
+
+    <a th:href="@{/director/dashboard}" class="nav-link">
+      Prodüksiyon Merkezi
+    </a>
+
+    <a th:href="@{/director/projects}" class="nav-link">
+      Film Projelerim
+    </a>
+
+    <a th:href="@{/director/ai-tests}" class="nav-link active">
+      AI Test Merkezi
+    </a>
+
+  </nav>
+
+  <form th:action="@{/logout}" method="post">
+
+    <button type="submit" class="logout-button">Çıkış</button>
+
+  </form>
+
+</header>
+
+<main class="project-container">
+
+  <div class="breadcrumb">
+
+    <a th:href="@{/director/dashboard}">Prodüksiyon Merkezi</a>
+
+    <span>/</span>
+
+    <strong>AI Test Merkezi</strong>
+
+  </div>
+
+  <section class="project-page-heading">
+
+    <div>
+
+      <h1>AI Test Merkezi<span>.</span></h1>
+
+      <p>Yazılım doğrulama, test otomasyonu ve yapay zekâ analizi.</p>
+
+    </div>
+
+    <a href="https://github.com/SakineAlpay/sceneflow/actions"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="secondary-button">
+
+      GitHub Actions ↗
+
+    </a>
+
+  </section>
+
+  <section class="ai-hero">
+
+    <div>
+
+      <h2>SceneFlow Test Ajanı</h2>
+
+      <p>
+        Projenizin test sonuçlarını inceleyin, yeni test
+        senaryoları oluşturun ve eksik testleri keşfedin.
+      </p>
+
+      <div class="ai-model-info">
+
+                <span class="ai-connection"
+                      th:classappend="${aiConfigured ? 'connected' : 'disconnected'}"
+                      th:text="${aiConfigured ? 'API anahtarı tanımlı' : 'API anahtarı tanımlı değil'}">
+                </span>
+
+        <span th:text="${aiModel}"></span>
+
+      </div>
+
+    </div>
+
+    <div class="ai-hero-icon">✦</div>
+
+  </section>
+
+  <section class="ai-stats">
+
+    <div class="ai-stat total-stat">
+
+      <span>Toplam Test</span>
+
+      <strong th:text="${summary.totalTests()}">0</strong>
+
+    </div>
+
+    <div class="ai-stat passed-stat">
+
+      <span>Başarılı</span>
+
+      <strong th:text="${summary.passedTests()}">0</strong>
+
+    </div>
+
+    <div class="ai-stat failed-stat">
+
+      <span>Başarısız / Hatalı</span>
+
+      <strong th:text="${summary.failedTests() + summary.errorTests()}">
+        0
+      </strong>
+
+    </div>
+
+    <div class="ai-stat skipped-stat">
+
+      <span>Atlanan</span>
+
+      <strong th:text="${summary.skippedTests()}">0</strong>
+
+    </div>
+
+    <div class="ai-stat rate-stat">
+
+      <span>Başarı Oranı</span>
+
+      <strong th:if="${summary.totalTests() > summary.skippedTests()}"
+              th:text="|%${#numbers.formatDecimal(summary.getSuccessRate(), 1, 1)}|">
+      </strong>
+
+      <strong th:unless="${summary.totalTests() > summary.skippedTests()}">
+        —
+      </strong>
+
+    </div>
+
+  </section>
+
+  <div class="alert alert-error"
+       th:if="${summary.reportCount() == 0}">
+
+    Test raporu bulunamadı. Önce Maven testlerini çalıştırın.
+
+  </div>
+
+  <div class="alert alert-error"
+       th:if="${summary.unreadableReports() > 0}">
+
+    Bazı test raporları okunamadı. İstatistikler yalnızca
+    okunabilen raporları içeriyor.
+
+  </div>
+
+  <section class="ai-main-grid">
+
+    <div class="ai-analysis-card">
+
+      <h2>Yapay Zekâ Analizi</h2>
+
+      <div class="alert alert-error"
+           th:if="${error}"
+           th:text="${error}">
+      </div>
+
+      <form th:action="@{/director/ai-tests/analyze}"
+            method="post"
+            onsubmit="this.querySelector('button').disabled = true;
+                            this.querySelector('button').textContent = 'Analiz ediliyor...';">
+
+        <div class="scene-form-group">
+
+          <label for="module">Proje Modülü</label>
+
+          <select id="module" name="module" required>
+
+            <option th:each="module : ${modules}"
+                    th:value="${module.name()}"
+                    th:text="${module.label}"
+                    th:selected="${module == selectedModule}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="scene-form-group">
+
+          <label for="analysisType">Analiz Türü</label>
+
+          <select id="analysisType"
+                  name="analysisType" required>
+
+            <option th:each="type : ${analysisTypes}"
+                    th:value="${type.name()}"
+                    th:text="${type.label}"
+                    th:selected="${type == selectedAnalysisType}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <p class="ai-privacy-note">
+          Seçilen modülün servis kodu ve test sonuçları
+          Gemini'ye analiz için gönderilir.
+        </p>
+
+        <button type="submit"
+                class="primary-button analyze-button"
+                th:disabled="${!aiConfigured}">
+
+          ✦ Analizi Başlat
+
+        </button>
+
+      </form>
+
+    </div>
+
+    <div class="ai-tools">
+
+      <article class="ai-tool purple-tool">
+
+        <span>✦</span>
+
+        <div>
+          <h3>Test Senaryosu Üretme</h3>
+          <p>Modüle uygun yeni test senaryoları oluşturur.</p>
+        </div>
+
+      </article>
+
+      <article class="ai-tool coral-tool">
+
+        <span>⌕</span>
+
+        <div>
+          <h3>Eksik Test Analizi</h3>
+          <p>Test edilmemiş olabilecek sınır değerleri belirler.</p>
+        </div>
+
+      </article>
+
+      <article class="ai-tool yellow-tool">
+
+        <span>⚠</span>
+
+        <div>
+          <h3>Hata Analizi</h3>
+          <p>Başarısız testler için olası nedenleri açıklar.</p>
+        </div>
+
+      </article>
+
+      <article class="ai-tool green-tool">
+
+        <span>▤</span>
+
+        <div>
+          <h3>Test Raporlama</h3>
+          <p>Gerçek test sonuçlarını değerlendirir.</p>
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+  <section class="ai-result-card"
+           th:if="${analysisResult != null}">
+
+    <div class="ai-result-heading">
+
+      <div>
+
+        <h2>Analiz Sonucu</h2>
+
+        <p th:text="|${selectedModule.label} — ${selectedAnalysisType.label}|">
+        </p>
+
+      </div>
+
+      <span class="ai-result-badge">AI Analizi</span>
+
+    </div>
+
+    <div id="analysisResult"
+         class="ai-result-text"
+         th:text="${analysisResult}">
+    </div>
+
+    <div class="ai-result-actions">
+
+      <button type="button"
+              class="secondary-button"
+              onclick="downloadReport()">
+
+        Raporu İndir (.txt)
+
+      </button>
+
+    </div>
+
+  </section>
+
+  <section class="ai-test-results"
+           th:if="${summary.reportCount() > 0}">
+
+    <details>
+
+      <summary>
+        Gerçek Maven Test Sonuçları
+        (<span th:text="${summary.totalTests()}"></span>)
+      </summary>
+
+      <div class="ai-test-table-wrapper">
+
+        <table class="ai-test-table">
+
+          <thead>
+
+          <tr>
+            <th>Test Sınıfı</th>
+            <th>Test Adı</th>
+            <th>Durum</th>
+          </tr>
+
+          </thead>
+
+          <tbody>
+
+          <tr th:each="test : ${summary.testCases()}">
+
+            <td th:text="${test.className()}"></td>
+
+            <td th:text="${test.testName()}"></td>
+
+            <td>
+
+                            <span class="test-status"
+                                  th:classappend="${test.status()}"
+                                  th:switch="${test.status()}">
+
+                                <span th:case="'PASSED'">Başarılı</span>
+                                <span th:case="'FAILED'">Başarısız</span>
+                                <span th:case="'ERROR'">Hatalı</span>
+                                <span th:case="'SKIPPED'">Atlandı</span>
+
+                            </span>
+
+            </td>
+
+          </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </details>
+
+  </section>
+
+  <footer class="dashboard-footer">
+
+    <span>© 2026 SceneFlow</span>
+
+    <span>FROM SCRIPT TO SCREEN</span>
+
+  </footer>
+
+</main>
+
+<script>
+
+  function downloadReport() {
+
+    const report = document.getElementById("analysisResult");
+
+    if (!report) return;
+
+    const blob = new Blob(
+            [report.textContent],
+            {type: "text/plain;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "SceneFlow_AI_Test_Raporu.txt";
+
+    document.body.appendChild(link);
+
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+</script>
+
+</body>
+</html>
