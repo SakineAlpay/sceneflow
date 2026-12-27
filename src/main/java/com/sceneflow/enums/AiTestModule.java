@@ -38,6 +38,10 @@ public enum AiTestModule {
             ),
             List.of("CrewMemberServiceImpl")),
 
+    ACCESS("Ekip Merkezi ve Sahne Atamaları",
+            List.of("CrewAccessTest","CrewAccessIntegrationTest","CrewAccessE2ETest"),
+            List.of("CrewAccessService", "CrewProfileService")),
+
     SCHEDULE("Çekim Takvimi",
             List.of(
                     "ShootingScheduleServiceTest",

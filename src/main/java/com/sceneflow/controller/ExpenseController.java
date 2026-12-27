@@ -160,6 +160,8 @@ public class ExpenseController {
         request.setTitle(expense.getTitle());
         request.setCategory(expense.getCategory());
         request.setAmount(expense.getAmount());
+        request.setAutomatic(Boolean.TRUE.equals(expense.getAutomatic()));
+        request.setUnitPrice(expense.getUnitPrice());
         request.setExpenseDate(expense.getExpenseDate());
         request.setStatus(expense.getStatus());
         request.setRecipient(expense.getRecipient());

@@ -56,6 +56,10 @@
                 Hesabınız oluşturuldu. Giriş yapabilirsiniz.
             </div>
 
+            <div class="alert alert-success" th:if="${param.passwordChanged}">
+                Şifren güncellendi. Yeni şifrenle giriş yap.
+            </div>
+
             <div class="alert alert-success" th:if="${param.logout}">
                 Başarıyla çıkış yaptınız.
             </div>

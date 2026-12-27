@@ -43,4 +43,10 @@ public class ExpenseRequest {
     @Size(max = 2000,
             message = "Notlar en fazla 2000 karakter olabilir.")
     private String notes;
+
+    private boolean automatic;
+
+    @Digits(integer=13, fraction=2)
+    @DecimalMin("0.01")
+    private BigDecimal unitPrice;
 }

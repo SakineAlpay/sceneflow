@@ -22,10 +22,36 @@ public class FilmProjectController {
 
     // Projeleri listeleme
     @GetMapping
-    public String listProjects(Model model, Principal principal) {
+    public String listProjects(
+            @RequestParam(name = "module", required = false) String module,
+            Model model,
+            Principal principal) {
 
-        model.addAttribute("projects",
-                filmProjectService.getProjects(principal.getName()));
+        var projects = filmProjectService.getProjects(
+                principal.getName()
+        );
+
+        String moduleLabel = switch (module == null ? "" : module) {
+            case "scenes" -> "Sahne Yönetimi";
+            case "cast" -> "Oyuncular ve Kaynaklar";
+            case "schedule" -> "Çekim Takvimi";
+            case "budget" -> "Bütçe Yönetimi";
+            default -> null;
+        };
+
+        if (moduleLabel != null && projects.size() == 1) {
+
+            return "redirect:/director/projects/"
+                    + projects.get(0).getId()
+                    + "/" + module;
+        }
+
+        model.addAttribute("projects", projects);
+
+        model.addAttribute("selectedModule",
+                moduleLabel != null ? module : null);
+
+        model.addAttribute("selectedModuleLabel", moduleLabel);
 
         return "director/projects/list";
     }
@@ -72,6 +98,22 @@ public class FilmProjectController {
     }
 
     // Proje detaylarını görüntüleme
+    @GetMapping(value = "/{id}/poster", produces = "image/jpeg")
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<byte[]> poster(
+            @PathVariable Long id, Principal principal) {
+        try {
+            byte[] data = filmProjectService.getProjectById(id, principal.getName()).getPosterData();
+            if (data != null) {
+                return org.springframework.http.ResponseEntity.ok()
+                        .cacheControl(org.springframework.http.CacheControl.noStore()).body(data);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Return the same response for unavailable projects and missing posters.
+        }
+        return org.springframework.http.ResponseEntity.notFound().build();
+    }
+
     @GetMapping("/{id}")
     public String projectDetails(
             @PathVariable Long id,

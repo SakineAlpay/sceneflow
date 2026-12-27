@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekipman ve Kaynaklar | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/cast.css}">
+<style>
+.resources {background:#fffdf9;border:1px solid #e6dfd5;border-radius:18px;margin:22px 0;padding:clamp(16px,3vw,32px)}
+.resources h2{font-size:21px;margin-bottom:10px}
+.resources p{font-size:14px;color:#635e6c;line-height:1.6}
+.resources form,.resources article{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.resources article{border-top:1px solid #eee7dd;margin-top:18px;padding-top:18px;align-items:center;justify-content:space-between}
+.resources .fields{flex:1 1 540px;margin-top:12px}
+.resources label{display:grid;gap:7px;font-size:13px;font-weight:700;flex:1 1 112px}
+.resources label:first-of-type{flex:3 1 200px}
+.resources input,.resources select{background:white;border:1px solid #ded8d1;border-radius:9px;font:inherit;padding:12px;width:100%;min-width:0}
+.resources button{border:none;border-radius:9px;background:#eee7ff;color:#553793;padding:13px 18px;font-weight:700;cursor:pointer}
+.resources .add{background:#ff786b;color:#211917}
+.resources .remove{color:#a82c26;background:#ffedea}
+.resources details{width:100%;min-width:0}
+.resources summary{cursor:pointer;overflow-wrap:anywhere;font-weight:700}
+.resources a{color:#6746af;font-weight:700}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav th:replace="~{fragments/director-nav :: menu('cast', ${projectId})}"></nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container">
+
+    <div class="breadcrumb">
+
+        <a th:href="@{/director/projects}">Film Projelerim</a>
+
+        <span>/</span>
+
+        <a th:href="@{/director/projects/{id}(id=${projectId})}"
+           th:text="${project.title}"></a>
+
+        <span>/</span>
+
+        <strong>Oyuncular ve Kaynaklar</strong>
+
+    </div>
+
+    <section class="project-page-heading">
+
+        <div>
+
+            <span class="eyebrow">HİKÂYEYE HAYAT VERENLER</span>
+
+            <h1>Oyuncular ve Kaynaklar<span>.</span></h1>
+
+            <p th:text="|${project.title} projenizin oyuncularını, ekibini ve kaynaklarını yönetin.|">
+            </p>
+
+        </div>
+
+        </section>
+
+    <div class="alert alert-success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="alert alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <!-- MODÜL SEKMELERİ -->
+
+    <div class="cast-tabs">
+
+        <a th:href="@{/director/projects/{id}/cast(id=${projectId})}"
+           class="cast-tab">
+            🎭 Oyuncular
+        </a>
+
+        <a th:href="@{/director/projects/{id}/crew(id=${projectId})}"
+           class="cast-tab">
+            👥 Prodüksiyon Ekibi
+        </a>
+
+        <a th:href="@{/director/projects/{id}/equipment(id=${projectId})}" class="cast-tab active">
+            🎥 Ekipman ve Kaynaklar
+        </a>
+
+    </div>
+    <section class="resources">
+        <h2>Yeni kaynak</h2>
+        <p>Sette kullanılacak ekipmanları ve diğer kaynakları kaydedin. Kiralama giderlerini bütçeden takip edebilirsiniz.</p>
+        <form class="fields" method="post" th:action="@{/director/projects/{p}/equipment(p=${projectId})}">
+            <label>Kaynak adı<input name="name" required maxlength="120" placeholder="Örn. Kamera, ışık seti"></label>
+            <label>Adet<input name="quantity" type="number" min="1" max="9999" value="1" required></label>
+            <label>Durum<select name="status"><option th:each="st : ${states}" th:text="${st}" th:value="${st}"></option></select></label>
+            <button class="add">+ Kaynak ekle</button>
+        </form>
+    </section>
+    <section class="resources">
+        <h2 th:text="|Kaynak listesi (${#lists.size(items)})|"></h2>
+        <p th:if="${#lists.isEmpty(items)}">Bu filme henüz kaynak eklenmedi.</p>
+        <article th:each="entry : ${items}">
+            <details>
+                <summary th:text="|${entry.name} · ${entry.quantity} adet · ${entry.status}|"></summary>
+                <form class="fields" method="post" th:action="@{/director/projects/{p}/equipment(p=${projectId})}">
+                    <input type="hidden" name="id" th:value="${entry.id}">
+                    <label>Kaynak adı<input name="name" required maxlength="120" th:value="${entry.name}"></label>
+                    <label>Adet<input name="quantity" type="number" min="1" max="9999" required th:value="${entry.quantity}"></label>
+                    <label>Durum<select name="status"><option th:each="st : ${states}" th:text="${st}" th:value="${st}" th:selected="${entry.status == st}"></option></select></label>
+                    <button>Güncelle</button>
+                </form>
+                <form method="post" style="margin-top:12px" onsubmit="return confirm('Bu kaynağı silmek istiyor musunuz?')"
+                      th:action="@{/director/projects/{p}/equipment/{e}/delete(p=${projectId},e=${entry.id})}">
+                    <button class="remove">Kaynağı sil</button>
+                </form>
+            </details>
+        </article>
+    </section>
+    <section class="resources">
+        <h2>Ekipman giderleri</h2>
+        <a th:href="@{/director/projects/{p}/budget(p=${projectId})}">Bütçeye git →</a>
+        <p th:if="${#lists.isEmpty(costs)}">Henüz ekipman gideri yok.</p>
+        <article th:each="cost : ${costs}">
+            <strong th:text="${cost.title}"></strong>
+            <span th:text="${cost.status.label}"></span>
+            <b th:text="|₺ ${#numbers.formatDecimal(cost.amount,1,'POINT',2,'COMMA')}|"></b>
+        </article>
+    </section>
+</main>
+</body>
+</html>

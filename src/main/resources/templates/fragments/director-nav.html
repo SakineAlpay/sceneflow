@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<nav class="navigation" th:fragment="menu(active, projectId)">
+
+    <a th:href="@{/director/dashboard}"
+       class="nav-link"
+       th:classappend="${active == 'dashboard' ? 'active' : ''}">
+        Prodüksiyon Merkezi
+    </a>
+
+    <a th:href="@{/director/projects}"
+       class="nav-link"
+       th:classappend="${active == 'projects' ? 'active' : ''}">
+        Film Projelerim
+    </a>
+
+    <a th:href="@{/director/projects(module='scenes')}"
+       class="nav-link"
+       th:classappend="${active == 'scenes' ? 'active' : ''}">
+        Sahneler
+    </a>
+
+    <a th:href="@{/director/projects(module='cast')}"
+       class="nav-link"
+       th:classappend="${active == 'cast' ? 'active' : ''}">
+        Oyuncular ve Kaynaklar
+    </a>
+
+    <a th:href="@{/director/projects(module='schedule')}"
+       class="nav-link"
+       th:classappend="${active == 'schedule' ? 'active' : ''}">
+        Çekim Takvimi
+    </a>
+
+    <a th:href="@{/director/projects(module='budget')}"
+       class="nav-link"
+       th:classappend="${active == 'budget' ? 'active' : ''}">
+        Bütçe
+    </a>
+
+    <a th:href="@{/director/ai-tests}"
+       class="nav-link"
+       th:classappend="${active == 'ai' ? 'active' : ''}">
+        AI Test Merkezi
+    </a>
+
+</nav>
+
+</html>

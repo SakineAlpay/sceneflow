@@ -33,19 +33,57 @@ jobs:
       - name: Prepare Maven Wrapper
         run: chmod +x mvnw
 
-      - name: Check test environment
+      - name: Build
+        run: ./mvnw -B -ntp clean test-compile
+
+      - name: Unit Test
+        run: ./mvnw -B -ntp test '-Dtest=**/*Test,**/*Tests,**/*TestCase,**/*IT,!**/integration/*,!**/e2e/*,!SceneFlowApplicationTests' -DfailIfNoTests=true
+
+      - name: Integration Test
         run: |
-          java -version
           docker version
+          ./mvnw -B -ntp test '-Dtest=SceneFlowApplicationTests,**/integration/*Test,**/integration/*IT,**/integration/*Tests' -DfailIfNoTests=true
+
+      - name: E2E Test (Selenium)
+        run: |
           google-chrome --version
           "$CHROMEWEBDRIVER/chromedriver" --version
-
-      - name: Build and run all tests
-        run: |
-          ./mvnw --batch-mode --no-transfer-progress clean verify \
+          ./mvnw -B -ntp test '-Dtest=**/e2e/*Test,**/e2e/*Tests' -DfailIfNoTests=true \
             -Dselenium.headless=true \
             -Dselenium.delay=0 \
             "-Dwebdriver.chrome.driver=$CHROMEWEBDRIVER/chromedriver"
+
+      - name: AI Agent Test - analyze reports
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::Missing GEMINI_API_KEY"; exit 1; }
+          ./mvnw -B -ntp org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.classpathScope=test -Dexec.mainClass=com.sceneflow.ci.CiAgent
+
+      - name: AI Agent Test - rerun selected class
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          selected=$(cat target/ai/selected.txt)
+          [[ "$selected" =~ ^com[.]sceneflow[.]service[.][a-zA-Z0-9_.]+Test$ ]]
+          if ./mvnw -B -ntp test "-Dtest=$selected" -DfailIfNoTests=true; then
+            echo "Rerun passed: $selected" >> target/ai/result.txt
+          else
+            echo "Rerun failed: $selected" >> target/ai/result.txt
+            exit 1
+          fi
+
+      - name: Upload AI analysis
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sceneflow-ai-report
+          path: target/ai/
+          if-no-files-found: warn
+
+      - name: Package and verify
+        run: ./mvnw -B -ntp verify -DskipTests
 
       - name: Upload test reports
         if: always()

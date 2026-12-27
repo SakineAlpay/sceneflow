@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesap ve sahne atamaları | SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/projects.css}">
+    <link rel="stylesheet" th:href="@{/css/cast.css}">
+<link rel="stylesheet" th:href="@{/css/assignments.css}">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a th:href="@{/director/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav th:replace="~{fragments/director-nav :: menu('cast', ${projectId})}"></nav>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout-button">Çıkış</button>
+    </form>
+
+</header>
+
+<main class="project-container access-page">
+    <a th:href="@{${memberPath}}" class="access-back">← Kişi detayına dön</a>
+    <div class="access-card">
+        <span class="eyebrow" th:text="${setup.film}"></span>
+        <h1 th:text="${setup.person}"></h1>
+        <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+        <p th:if="${error}" class="alert alert-error" th:text="${error}"></p>
+        <div th:if="${setup.accountId == null}">
+            <p>Bağlanabilecek aktif bir ekip hesabı bulunamadı. Kişinin iptal edilmediğini ve e-posta adresinin kayıtlı ekip hesabıyla aynı olduğunu kontrol edin.</p>
+            <a class="primary-button" th:href="@{${memberPath + '/edit'}}">Kişi bilgilerini düzenle</a>
+        </div>
+        <form th:if="${setup.accountId != null}" th:action="@{${memberPath + '/access'}}" method="post">
+            <input type="hidden" name="accountId" th:value="${setup.accountId}">
+            <div class="access-id">
+                <strong th:text="${setup.accountName}"></strong>
+                <span th:text="${setup.email}"></span>
+            </div>
+            <p>Hesabın doğru kişiye ait olduğunu kontrol edin. Kaydettiğinizde bu hesap film adını, kendi görevini, günlük ücretini ve seçtiğiniz sahnelerin çekim saatlerini görecek.</p>
+            <h2>Sahne atamaları</h2>
+            <p th:if="${#lists.isEmpty(setup.options)}">Henüz sahne yok. Hesabı şimdi bağlayıp sahneleri daha sonra seçebilirsiniz.</p>
+            <label class="access-option" th:each="scene : ${setup.options}">
+                <input type="checkbox" name="sceneIds" th:value="${scene.id}" th:checked="${setup.selected.contains(scene.id)}">
+                <span th:text="|${scene.sceneNumber}. ${scene.title} · ${scene.location}|"></span>
+            </label>
+            <button class="primary-button" id="saveAccess" th:text="${setup.linked ? 'Atamaları kaydet' : 'Hesabı bağla ve kaydet'}"></button>
+        </form>
+        <form th:if="${setup.linked}" th:action="@{${memberPath + '/access/revoke'}}" method="post"
+              onsubmit="return confirm('Bu görev için hesap erişimi kaldırılsın mı?')">
+            <button class="secondary-button" id="revokeAccess">Bağlantıyı kaldır</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

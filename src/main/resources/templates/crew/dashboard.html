@@ -2,331 +2,88 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Ekip Merkezi | SceneFlow</title>
 
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-    <link rel="stylesheet" th:href="@{/css/crew.css}">
+    <link rel="stylesheet" th:href="@{/css/crew-panel.css}">
 </head>
-<body>
+<body class="crew-view">
+<header th:replace="~{crew/navigation :: bar}"></header>
 
-<!-- ÜST MENÜ -->
-
-<header class="navbar">
-
-    <a th:href="@{/crew/dashboard}" class="brand">
-        <span class="brand-icon">🎬</span>
-        Scene<span class="brand-accent">Flow</span>
-    </a>
-
-    <nav class="navigation">
-
-        <a th:href="@{/crew/dashboard}" class="nav-link active">
-            Ekip Merkezi
-        </a>
-
-        <a href="#" class="nav-link">Görevlerim</a>
-        <a href="#" class="nav-link">Çekim Takvimi</a>
-        <a href="#" class="nav-link">Müsaitlik Durumum</a>
-        <a href="#" class="nav-link">Ekipmanlarım</a>
-        <a href="#" class="nav-link">Sorun Bildir</a>
-
+<main class="desk">
+    <div class="greeting">
+        <div><span class="kicker">SCENEFLOW / EKİP</span><h1>Ekip Merkezi<span>.</span></h1></div>
+        <p>Hoş geldin, <strong th:text="${fullName}"></strong></p>
+    </div>
+    <section class="cover empty" th:if="${tasks.isEmpty()}">
+        <div class="cover-copy"><span class="tag">EKİP ÜYESİ</span>
+            <h2>İlk projen için hazırsın.</h2>
+            <p>Yönetmenin hesabını bir projeye bağladığında sahnelerini ve çekim saatlerini burada göreceksin.</p>
+        </div>
+    </section>
+    <nav class="switch" th:if="${tasks.size() > 1}" aria-label="Görevlerim">
+        <a th:each="item,i : ${tasks}" th:href="|#film-${i.index}|" th:text="|${item.film} · ${item.job}|"></a>
     </nav>
-
-    <div class="user-area">
-
-        <button type="button" class="notification-button"
-                title="Bildirimler">
-            ♧
-        </button>
-
-        <div class="user-avatar"
-             th:text="${#strings.substring(fullName, 0, 1)}">
-            E
-        </div>
-
-        <div class="user-info">
-            <span class="user-name" th:text="${fullName}">
-                Ekip Üyesi
-            </span>
-            <small>Ekip Üyesi</small>
-        </div>
-
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="logout-button">
-                Çıkış
-            </button>
-        </form>
-
-    </div>
-
-</header>
-
-<main class="dashboard-container">
-
-    <div class="welcome-bar">
-
-        <span class="eyebrow">
-            SCENEFLOW STUDIO / EKİP PANELİ
-        </span>
-
-        <p>
-            Hoş geldiniz,
-            <strong th:text="${fullName}">Ekip Üyesi</strong>
-        </p>
-
-    </div>
-
-    <!-- EKİP KARŞILAMA ALANI -->
-
-    <section class="crew-hero-grid">
-
-        <div class="crew-intro">
-
-            <span class="section-tag">
-                PRODÜKSİYONUN BİR PARÇASI OL
-            </span>
-
-            <h1>
-                Ekip<br>
-                Merkezi<span>.</span>
-            </h1>
-
-            <p>
-                Görevlerinizi takip edin, çekimlere hazırlanın
-                ve ekibinizle birlikte hikâyeye hayat verin.
-            </p>
-
-            <a href="#" class="primary-button">
-                Görevlerimi Gör →
-            </a>
-
-            <div class="intro-decoration"></div>
-
-        </div>
-
-        <div class="crew-banner">
-
-            <div class="production-overlay"></div>
-
-            <div class="crew-banner-content">
-
-                <span class="production-badge">
-                    EKİP ÇALIŞMA ALANI
-                </span>
-
-                <h2>
-                    Her sahnede<br>
-                    birlikte.
-                </h2>
-
-                <p>
-                    Büyük hikâyeler, güçlü ekiplerle hayat bulur.
-                </p>
-
+    <article th:each="task,i : ${tasks}" class="task" th:id="|film-${i.index}|">
+        <div class="lead">
+            <div class="cover">
+                <img th:if="${task.poster != null}" th:src="${task.poster}" alt="">
+                <div class="cover-copy">
+                    <span class="tag" th:text="${task.job}"></span>
+                    <h2 th:text="${task.film}"></h2>
+                    <div class="counts">
+                        <span th:text="|${task.scenes.size()} sahne|"></span>
+                        <span th:text="|${task.calls.size()} çekim kaydı|"></span>
+                        <a th:href="@{/crew/account} + |#job-${i.index}|">Ücretim →</a>
+                    </div>
+                </div>
             </div>
-
+            <section class="ticket" th:with="next=${task.next}">
+                <div class="ticket-top"><span class="dot"></span>
+                    <strong th:text="${next != null and next.status == 'Devam ediyor' ? 'DEVAM EDEN ÇEKİM' : 'SIRADAKİ ÇEKİM'}"></strong>
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>
+                </div>
+                <th:block th:if="${next != null}">
+                    <p class="shoot-day" th:text="${next.date()}"></p>
+                    <strong class="clock" th:text="${next.time()}"></strong>
+                    <div class="tear"></div>
+                    <h3 th:text="${next.scene}"></h3>
+                    <div class="place"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span th:text="${next.location}"></span></div>
+                </th:block>
+                <p class="shoot-day" th:if="${next == null}">Yaklaşan çekim bulunmuyor.</p>
+                <a class="jump" th:href="@{/crew/schedule} + |#job-${i.index}|">Takvime git <span>→</span></a>
+            </section>
         </div>
-
+        <div class="planner">
+            <section class="sheet" th:id="${i.first ? 'sahneler' : 'sahneler-' + i.index}">
+                <h3>Sahnelerim <small th:text="${task.scenes.size()}"></small></h3>
+                <p class="notice" th:if="${task.scenes.isEmpty()}">Henüz sahne atanmadı.</p>
+                <div class="part" th:each="part : ${task.scenes}">
+                    <strong class="slate" th:text="${#numbers.formatInteger(part.number,2)}"></strong>
+                    <div><strong th:text="${part.title}"></strong><p th:text="|${part.location} · ${part.timing}|"></p></div>
+                    <span class="badge" th:text="${part.status}"></span>
+                </div>
+            </section>
+            <section class="sheet" th:id="${i.first ? 'takvim' : 'takvim-' + i.index}">
+                <h3>Çekim takvimim <small th:text="${task.calls.size()}"></small></h3>
+                <p class="notice" th:if="${task.calls.isEmpty()}">Sahnelerine henüz çekim saati eklenmedi.</p>
+                <div class="call" th:each="call : ${task.calls}">
+                    <div><p th:text="${call.date()}"></p><strong th:text="${call.time()}"></strong>
+                        <p th:text="|${call.scene} · ${call.location}|"></p></div>
+                    <span class="badge" th:attr="data-state=${call.state}" th:text="${call.status}"></span>
+                </div>
+            </section>
+        </div>
+        <div class="pay" th:id="|ucret-${i.index}|">
+            <span>Günlük ücretim</span><strong th:text="|₺ ${#numbers.formatDecimal(task.rate,1,'POINT',2,'COMMA')}|"></strong>
+        </div>
+    </article>
+    <section id="hesap" class="identity">
+        <strong>Hesabım</strong><span th:text="${fullName}"></span><span>Ekip Üyesi</span><span>Oturum açık</span>
     </section>
-
-    <!-- GÖREV İSTATİSTİKLERİ -->
-
-    <section class="crew-stats-grid">
-
-        <div class="crew-stat-card">
-
-            <span class="crew-stat-icon purple-icon">▤</span>
-
-            <div>
-                <small>Toplam Görev</small>
-                <strong>0</strong>
-            </div>
-
-        </div>
-
-        <div class="crew-stat-card">
-
-            <span class="crew-stat-icon yellow-icon">◷</span>
-
-            <div>
-                <small>Bekleyen Görev</small>
-                <strong>0</strong>
-            </div>
-
-        </div>
-
-        <div class="crew-stat-card">
-
-            <span class="crew-stat-icon coral-icon">↻</span>
-
-            <div>
-                <small>Devam Eden</small>
-                <strong>0</strong>
-            </div>
-
-        </div>
-
-        <div class="crew-stat-card">
-
-            <span class="crew-stat-icon green-icon">✓</span>
-
-            <div>
-                <small>Tamamlanan</small>
-                <strong>0</strong>
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- EKİP ARAÇLARI -->
-
-    <section class="quick-access">
-
-        <div class="section-heading">
-            <div>
-                <span class="eyebrow">ÇALIŞMA ALANINIZ</span>
-                <h2>Ekip Araçları</h2>
-            </div>
-        </div>
-
-        <div class="tools-grid">
-
-            <a href="#" class="tool-card coral-card">
-
-                <span class="tool-icon">✓</span>
-
-                <h3>Görevlerim</h3>
-
-                <p>
-                    Size atanan görevleri görüntüleyin ve
-                    görev durumlarını güncelleyin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-            <a href="#" class="tool-card purple-card">
-
-                <span class="tool-icon">📅</span>
-
-                <h3>Çekim Takvimim</h3>
-
-                <p>
-                    Katılacağınız çekimleri, tarihleri ve
-                    çekim konumlarını takip edin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-            <a href="#" class="tool-card yellow-card">
-
-                <span class="tool-icon">◷</span>
-
-                <h3>Müsaitlik Durumum</h3>
-
-                <p>
-                    Çekimler için uygun olduğunuz
-                    tarih ve saatleri belirleyin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-            <a href="#" class="tool-card green-card">
-
-                <span class="tool-icon">🎥</span>
-
-                <h3>Ekipmanlarım</h3>
-
-                <p>
-                    Kullanımınıza ayrılan prodüksiyon
-                    ekipmanlarını görüntüleyin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-            <a href="#" class="tool-card blue-card">
-
-                <span class="tool-icon">!</span>
-
-                <h3>Sorun Bildir</h3>
-
-                <p>
-                    Çekim sırasında karşılaştığınız
-                    sorunları yönetmeninize iletin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-            <a href="#" class="tool-card dark-card">
-
-                <span class="tool-icon">↗</span>
-
-                <h3>Görev İlerlemem</h3>
-
-                <p>
-                    Tamamladığınız görevleri ve
-                    çalışma ilerlemenizi takip edin.
-                </p>
-
-                <span class="tool-arrow">↗</span>
-
-            </a>
-
-        </div>
-
-    </section>
-
-    <!-- YAKLAŞAN GÖREVLER -->
-
-    <section class="schedule-section">
-
-        <div class="section-heading">
-
-            <div>
-                <span class="eyebrow">GÖREV TAKİBİ</span>
-                <h2>Yaklaşan Görevlerim</h2>
-            </div>
-
-            <a href="#" class="text-link">
-                Tüm Görevler →
-            </a>
-
-        </div>
-
-        <div class="empty-state">
-
-            <span class="empty-icon">📋</span>
-
-            <h3>Henüz atanmış göreviniz yok.</h3>
-
-            <p>
-                Yönetmeniniz tarafından atanan görevler
-                burada görüntülenecektir.
-            </p>
-
-        </div>
-
-    </section>
-
-    <footer class="dashboard-footer">
-
-        <span>© 2026 SceneFlow</span>
-        <span>FROM SCRIPT TO SCREEN</span>
-
-    </footer>
-
 </main>
-
 </body>
 </html>

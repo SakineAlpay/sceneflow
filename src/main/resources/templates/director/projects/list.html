@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Film Projelerim | SceneFlow</title>
+    <title th:text="${selectedModuleLabel != null ? selectedModuleLabel + ' | SceneFlow' : 'Film Projelerim | SceneFlow'}">Film Projelerim | SceneFlow</title>
 
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/projects.css}">
@@ -17,21 +17,7 @@
         Scene<span class="brand-accent">Flow</span>
     </a>
 
-    <nav class="navigation">
-        <a th:href="@{/director/dashboard}" class="nav-link">
-            Prodüksiyon Merkezi
-        </a>
-
-        <a th:href="@{/director/projects}" class="nav-link active">
-            Film Projelerim
-        </a>
-
-        <a href="#" class="nav-link">Sahneler</a>
-        <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
-        <a href="#" class="nav-link">Çekim Takvimi</a>
-        <a href="#" class="nav-link">Bütçe</a>
-        <a href="#" class="nav-link">AI Test Merkezi</a>
-    </nav>
+    <nav th:replace="~{fragments/director-nav :: menu(${selectedModule ?: 'projects'}, null)}"></nav>
 
     <form th:action="@{/logout}" method="post">
         <button type="submit" class="logout-button">Çıkış</button>
@@ -41,6 +27,21 @@
 
 <main class="project-container">
 
+    <section class="film-picker" th:if="${selectedModule != null and !#lists.isEmpty(projects)}">
+        <a th:href="@{/director/projects}">← Film Projelerim</a>
+        <h1 th:text="${selectedModuleLabel}"></h1>
+        <p>Hangi filmle devam etmek istiyorsun?</p>
+        <div class="film-options">
+            <a th:each="film : ${projects}"
+               th:href="@{/director/projects/{id}/{module}(id=${film.id},module=${selectedModule})}">
+                <span class="film-thumb" th:style="${film.posterData != null} ? |background-image: url('@{/director/projects/{id}/poster(id=${film.id})}')| : null"></span>
+                <strong th:text="${film.title}"></strong>
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+
+    <th:block th:if="${selectedModule == null or #lists.isEmpty(projects)}">
     <div class="breadcrumb">
         <a th:href="@{/director/dashboard}">Prodüksiyon Merkezi</a>
         <span>/</span>
@@ -118,7 +119,7 @@
 
         <article class="film-card" th:each="project : ${projects}">
 
-            <div class="film-card-image">
+            <div class="film-card-image" th:style="${project != null and project.posterData != null} ? |background-image: url('@{/director/projects/{id}/poster(id=${project.id})}')| : null">
 
                 <div class="production-overlay"></div>
 
@@ -222,6 +223,8 @@
         </article>
 
     </section>
+
+    </th:block>
 
     <footer class="dashboard-footer">
         <span>© 2026 SceneFlow</span>

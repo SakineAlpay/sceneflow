@@ -21,20 +21,7 @@
     Scene<span class="brand-accent">Flow</span>
   </a>
 
-  <nav class="navigation">
-
-    <a th:href="@{/director/dashboard}" class="nav-link">
-      Prodüksiyon Merkezi
-    </a>
-
-    <a th:href="@{/director/projects}" class="nav-link">
-      Film Projelerim
-    </a>
-
-    <a th:href="@{/director/projects/{id}/schedule(id=${projectId})}"
-       class="nav-link active">Çekim Takvimi</a>
-
-  </nav>
+  <nav th:replace="~{fragments/director-nav :: menu('schedule', ${projectId})}"></nav>
 
   <form th:action="@{/logout}" method="post">
     <button type="submit" class="logout-button">Çıkış</button>

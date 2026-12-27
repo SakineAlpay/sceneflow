@@ -50,6 +50,8 @@ public class FilmProject {
     @Column(length = 500)
     private String coverImage;
 
+    private byte[] posterData;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "director_id", nullable = false)
     private User director;

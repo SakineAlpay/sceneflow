@@ -20,20 +20,7 @@
     Scene<span class="brand-accent">Flow</span>
   </a>
 
-  <nav class="navigation">
-
-    <a th:href="@{/director/dashboard}" class="nav-link">
-      Prodüksiyon Merkezi
-    </a>
-
-    <a th:href="@{/director/projects}" class="nav-link">
-      Film Projelerim
-    </a>
-
-    <a th:href="@{/director/projects/{id}/budget(id=${projectId})}"
-       class="nav-link active">Bütçe Yönetimi</a>
-
-  </nav>
+  <nav th:replace="~{fragments/director-nav :: menu('budget', ${projectId})}"></nav>
 
   <form th:action="@{/logout}" method="post">
     <button type="submit" class="logout-button">Çıkış</button>
@@ -219,6 +206,19 @@
 
         </div>
 
+        <fieldset style="padding:18px;border:1px solid #dcd1ed;border-radius:12px;margin:18px 0;grid-column:1/-1">
+          <legend>Planlama</legend>
+          <label><input type="checkbox" th:field="*{automatic}" style="width:auto;height:auto"> Bekleyen gideri otomatik hesapla</label>
+          <p style="font-size:14px;line-height:1.6;margin:10px 0">
+            Oyuncu ve ekip için tüm planlı ve onaylı kişilerin günlük ücretleri, ekipman için tahmini kiralar kullanılır.
+            Yemek için kişi başı, ulaşım için günlük toplamı girin.
+            Her kategoride tek otomatik gider kullanın. Aynı masrafı ayrıca eklemeyin.
+            Hesaplanamazsa yukarıdaki tutar kullanılır. Ödendi seçilirse girilen tutar sabitlenir.
+          </p>
+          <label for="unitPrice">Günlük birim fiyat (₺) · Yalnızca yemek ve ulaşım</label>
+          <input style="display:block;padding:10px;border-radius:8px;border:1px solid #dcd1ed;max-width:100%;margin-top:6px" id="unitPrice" type="number" min="0.01" step="0.01" th:field="*{unitPrice}">
+          <small class="field-error" th:errors="*{unitPrice}"></small>
+        </fieldset>
         <div class="scene-form-actions">
 
           <a th:href="@{/director/projects/{id}/budget(id=${projectId})}"

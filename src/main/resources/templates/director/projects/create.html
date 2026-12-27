@@ -18,23 +18,7 @@
     Scene<span class="brand-accent">Flow</span>
   </a>
 
-  <nav class="navigation">
-
-    <a th:href="@{/director/dashboard}" class="nav-link">
-      Prodüksiyon Merkezi
-    </a>
-
-    <a th:href="@{/director/projects}" class="nav-link active">
-      Film Projelerim
-    </a>
-
-    <a href="#" class="nav-link">Sahneler</a>
-    <a href="#" class="nav-link">Oyuncular ve Kaynaklar</a>
-    <a href="#" class="nav-link">Çekim Takvimi</a>
-    <a href="#" class="nav-link">Bütçe</a>
-    <a href="#" class="nav-link">AI Test Merkezi</a>
-
-  </nav>
+  <nav th:replace="~{fragments/director-nav :: menu('projects', null)}"></nav>
 
   <form th:action="@{/logout}" method="post">
     <button type="submit" class="logout-button">
@@ -107,7 +91,7 @@
       </div>
 
       <form th:action="@{/director/projects/new}"
-            th:object="${projectRequest}"
+            enctype="multipart/form-data" th:object="${projectRequest}"
             method="post">
 
         <!-- FİLM ADI -->
@@ -305,7 +289,23 @@
 
         <!-- FORM BUTONLARI -->
 
-        <div class="project-form-actions">
+        <div class="poster-field">
+                <label for="poster"><strong>Film afişi</strong> <small>(isteğe bağlı)</small></label>
+                <div class="poster-zone">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>
+                    </svg>
+                    <img id="posterThumb" hidden alt="Seçilen afiş">
+                    <div class="poster-info">
+                        <strong id="posterName" aria-live="polite">Afişi buraya sürükleyip bırak</strong>
+                        <small id="posterHelp">JPG veya PNG · En fazla 5 MB · Yatay görsel önerilir</small>
+                    </div>
+                    <span class="poster-action">Afiş seç</span>
+                    <input id="poster" name="poster" type="file" accept="image/jpeg,image/png" aria-describedby="posterHelp">
+                </div>
+                
+            </div>
+            <div class="project-form-actions">
 
           <a th:href="@{/director/projects}"
              class="secondary-button">
@@ -427,5 +427,37 @@
 
 </main>
 
+<script>
+    const posterInput = document.getElementById('poster');
+    const previewCard = document.querySelector('.project-visual-card');
+    const initialImage = previewCard.style.backgroundImage;
+    const zone = posterInput.closest('.poster-zone');
+    const thumb = zone.querySelector('img');
+    const caption = zone.querySelector('#posterName');
+    const promptText = caption.textContent;
+    for (const eventName of ['dragenter', 'dragleave', 'drop']) {
+        posterInput.addEventListener(eventName, () => zone.classList.toggle('dragging', eventName === 'dragenter'));
+    }
+    let previewUrl;
+    posterInput.addEventListener('change', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        const file = posterInput.files[0];
+        const oversized = file && file.size > 5242880;
+        zone.classList.remove('dragging');
+        const invalidType = file && !['image/jpeg', 'image/png'].includes(file.type);
+        const error = oversized ? 'En fazla 5 MB boyutunda bir afiş seç.' :
+            invalidType ? 'JPG veya PNG biçiminde bir afiş seç.' : '';
+        posterInput.setCustomValidity(error);
+        if (error) posterInput.reportValidity();
+        previewUrl = file && !error ? URL.createObjectURL(file) : null;
+        thumb.hidden = !previewUrl;
+        if (previewUrl) thumb.src = previewUrl;
+        else thumb.removeAttribute('src');
+        zone.querySelector('svg').style.display = previewUrl ? 'none' : '';
+        caption.textContent = error || (file ? file.name : promptText);
+        zone.querySelector('.poster-action').textContent = previewUrl ? 'Değiştir' : 'Afiş seç';
+        previewCard.style.backgroundImage = previewUrl ? 'url(' + previewUrl + ')' : initialImage;
+    });
+</script>
 </body>
 </html>

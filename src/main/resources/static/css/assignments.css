@@ -1,0 +1,15 @@
+.access-page {max-width:850px;margin:36px auto;padding:0 18px}
+.access-card {margin:20px 0;padding:clamp(18px,3vw,36px);background:#fffdf9;border:1px solid #e7dfd5;border-radius:18px;overflow-wrap:anywhere}
+.access-card p {line-height:1.6;color:#605b67;margin:14px 0}
+.access-card h1,.my-tasks h1,.task h2 {font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);margin:8px 0 18px}
+.my-tasks h1 span {color:#ff786b}
+.access-id,.access-rate {display:grid;gap:5px;padding:16px;background:#eee7ff;color:#573992;border-radius:12px}
+.access-rate strong {font-size:21px}
+.access-back,.access-call b {color:#6743ad;font-weight:700}
+.access-card button {margin-top:16px;cursor:pointer}
+.access-option {display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid #e7dfd5;cursor:pointer}
+.access-option input {width:18px;height:18px;accent-color:#7951c9;flex:none}
+.access-head {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.access-columns {display:grid;grid-template-columns:1fr 1.2fr;gap:22px;border-top:1px solid #e7dfd5;margin-top:16px;padding-top:22px}
+.access-call {display:grid;gap:6px;margin-top:12px;padding:14px;border-left:3px solid #ff786b;background:#faf6ef}
+@media(max-width:720px){.access-columns{grid-template-columns:1fr}}

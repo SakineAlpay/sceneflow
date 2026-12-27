@@ -20,27 +20,7 @@
         Scene<span class="brand-accent">Flow</span>
     </a>
 
-    <nav class="navigation">
-
-        <a th:href="@{/director/dashboard}" class="nav-link">
-            Prodüksiyon Merkezi
-        </a>
-
-        <a th:href="@{/director/projects}" class="nav-link active">
-            Film Projelerim
-        </a>
-
-        <a th:href="@{/director/projects/{id}/scenes(id=${project.id})}"
-           class="nav-link">Sahneler</a>
-        <a th:href="@{/director/projects/{id}/cast(id=${project.id})}"
-           class="nav-link">Oyuncular ve Kaynaklar</a>
-        <a th:href="@{/director/projects/{id}/schedule(id=${project.id})}"
-           class="nav-link">Çekim Takvimi</a>
-        <a th:href="@{/director/projects/{id}/budget(id=${project.id})}"
-           class="nav-link">Bütçe</a>
-        <a href="#" class="nav-link">AI Test Merkezi</a>
-
-    </nav>
+    <nav th:replace="~{fragments/director-nav :: menu('projects', ${project.id})}"></nav>
 
     <form th:action="@{/logout}" method="post">
         <button type="submit" class="logout-button">Çıkış</button>
@@ -76,7 +56,7 @@
 
     <!-- FİLM BANNER -->
 
-    <section class="project-detail-hero">
+    <section class="project-detail-hero" th:style="${project != null and project.posterData != null} ? |background-image: url('@{/director/projects/{id}/poster(id=${project.id})}')| : null">
 
         <div class="production-overlay"></div>
 
@@ -231,18 +211,24 @@
                 <span class="tool-arrow">↗</span>
             </a>
 
-            <a href="#" class="tool-card blue-card">
-                <span class="tool-icon">✓</span>
-                <h3>Görev Yönetimi</h3>
-                <p>Ekibinize görevler atayın.</p>
+            <a th:href="@{/director/projects/{id}/crew(id=${project.id})}"
+               class="tool-card blue-card">
+
+                <span class="tool-icon">👥</span>
+                <h3>Prodüksiyon Ekibi</h3>
+                <p>Ekip üyelerinizi görüntüleyin ve düzenleyin.</p>
                 <span class="tool-arrow">↗</span>
+
             </a>
 
-            <a href="#" class="tool-card dark-card">
-                <span class="tool-icon">🎥</span>
-                <h3>Ekipman Yönetimi</h3>
-                <p>Prodüksiyon kaynaklarını planlayın.</p>
+            <a th:href="@{/director/ai-tests}"
+               class="tool-card dark-card">
+
+                <span class="tool-icon">✦</span>
+                <h3>AI Test Merkezi</h3>
+                <p>Test sonuçlarını ve yapay zekâ analizlerini inceleyin.</p>
                 <span class="tool-arrow">↗</span>
+
             </a>
 
         </div>

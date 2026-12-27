@@ -380,6 +380,9 @@ public class TestAgentService {
                     "controller/CrewMemberController.java"
             );
 
+            case ACCESS -> List.of("controller/CrewAccessController.java","controller/CrewProfileController.java",
+                    "entity/CrewAccess.java","repository/CrewAccessRepository.java","config/SecurityConfig.java");
+
             case SCHEDULE -> List.of(
                     "entity/ShootingSchedule.java",
                     "dto/ShootingScheduleRequest.java",

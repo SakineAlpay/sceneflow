@@ -55,6 +55,9 @@ public class FilmProjectServiceImpl implements FilmProjectService {
                 .director(director)
                 .build();
 
+        if (request.getPoster() != null && !request.getPoster().isEmpty()) {
+            project.setPosterData(PosterImage.read(request.getPoster()));
+        }
         return filmProjectRepository.save(project);
     }
 
@@ -111,6 +114,9 @@ public class FilmProjectServiceImpl implements FilmProjectService {
         project.setEndDate(request.getEndDate());
         project.setTotalBudget(request.getTotalBudget());
 
+        if (request.getPoster() != null && !request.getPoster().isEmpty()) {
+            project.setPosterData(PosterImage.read(request.getPoster()));
+        }
         return filmProjectRepository.save(project);
     }
 

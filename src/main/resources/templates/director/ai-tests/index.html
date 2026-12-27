@@ -26,21 +26,7 @@
 
   </a>
 
-  <nav class="navigation">
-
-    <a th:href="@{/director/dashboard}" class="nav-link">
-      Prodüksiyon Merkezi
-    </a>
-
-    <a th:href="@{/director/projects}" class="nav-link">
-      Film Projelerim
-    </a>
-
-    <a th:href="@{/director/ai-tests}" class="nav-link active">
-      AI Test Merkezi
-    </a>
-
-  </nav>
+  <nav th:replace="~{fragments/director-nav :: menu('ai', null)}"></nav>
 
   <form th:action="@{/logout}" method="post">
 

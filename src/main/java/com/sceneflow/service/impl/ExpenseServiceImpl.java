@@ -20,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExpenseServiceImpl implements ExpenseService {
 
+    private final BudgetEstimator estimator;
     private final ExpenseRepository expenseRepository;
     private final FilmProjectService filmProjectService;
 
@@ -46,6 +47,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .notes(request.getNotes())
                 .build();
 
+        configureEstimate(expense, request);
         return expenseRepository.save(expense);
     }
 
@@ -55,11 +57,32 @@ public class ExpenseServiceImpl implements ExpenseService {
             Long projectId,
             String email) {
 
-        filmProjectService.getProjectById(projectId, email);
+        return amounts(projectId, filmProjectService.getProjectById(projectId, email));
+    }
 
-        return expenseRepository
-                .findByFilmProjectIdOrderByExpenseDateDescIdDesc(
-                        projectId);
+    private List<Expense> amounts(Long projectId, FilmProject project) {
+        var rows = expenseRepository.findByFilmProjectIdOrderByExpenseDateDescIdDesc(projectId);
+        if (rows.stream().noneMatch(BudgetEstimator::active)) return rows;
+        return estimator.calculate(project, rows);
+    }
+
+    private void configureEstimate(Expense expense, ExpenseRequest request) {
+        boolean automatic = request.isAutomatic() && request.getStatus() == ExpenseStatus.PENDING;
+        expense.setAutomatic(automatic);
+        expense.setUnitPrice(automatic ? request.getUnitPrice() : null);
+        if (!automatic) return;
+        switch (expense.getCategory()) {
+            case CAST, CREW, EQUIPMENT -> expense.setUnitPrice(null);
+            case CATERING, TRANSPORTATION -> {
+                if (expense.getUnitPrice() == null || expense.getUnitPrice().signum() <= 0)
+                    throw new IllegalArgumentException("Otomatik hesap için birim fiyat girin.");
+            }
+            default -> throw new IllegalArgumentException("Bu kategori için sabit tutar kullanın.");
+        }
+        var rows = expenseRepository.findByFilmProjectIdOrderByExpenseDateDescIdDesc(expense.getFilmProject().getId());
+        if (rows.stream().anyMatch(row -> !java.util.Objects.equals(row.getId(), expense.getId())
+                && row.getCategory() == expense.getCategory() && BudgetEstimator.active(row)))
+            throw new IllegalArgumentException("Bu kategoride zaten otomatik bir tahmin var.");
     }
 
     @Override
@@ -69,8 +92,18 @@ public class ExpenseServiceImpl implements ExpenseService {
             Long expenseId,
             String email) {
 
-        filmProjectService.getProjectById(projectId, email);
+        var project = filmProjectService.getProjectById(projectId, email);
+        var expense = stored(projectId,expenseId);
+        if (!BudgetEstimator.active(expense)) return expense;
+        return estimator.calculate(project, List.of(expense)).get(0);
+    }
 
+    private Expense editable(Long projectId, Long expenseId, String email) {
+        filmProjectService.getProjectById(projectId,email);
+        return stored(projectId, expenseId);
+    }
+
+    private Expense stored(Long projectId, Long expenseId) {
         return expenseRepository
                 .findByIdAndFilmProjectId(expenseId, projectId)
                 .orElseThrow(() -> new IllegalArgumentException(
@@ -86,7 +119,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             String email) {
 
         Expense expense =
-                getExpenseById(projectId, expenseId, email);
+                editable(projectId, expenseId, email);
 
         validateExpense(request);
 
@@ -98,6 +131,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expense.setRecipient(request.getRecipient());
         expense.setNotes(request.getNotes());
 
+        configureEstimate(expense, request);
         return expenseRepository.save(expense);
     }
 
@@ -109,7 +143,7 @@ public class ExpenseServiceImpl implements ExpenseService {
             String email) {
 
         Expense expense =
-                getExpenseById(projectId, expenseId, email);
+                editable(projectId, expenseId, email);
 
         expenseRepository.delete(expense);
     }
@@ -123,9 +157,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         FilmProject project =
                 filmProjectService.getProjectById(projectId, email);
 
-        List<Expense> expenses = expenseRepository
-                .findByFilmProjectIdOrderByExpenseDateDescIdDesc(
-                        projectId);
+        List<Expense> expenses = amounts(projectId, project);
 
         BigDecimal paidAmount = BigDecimal.ZERO;
         BigDecimal pendingAmount = BigDecimal.ZERO;

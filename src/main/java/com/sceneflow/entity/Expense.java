@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 public class Expense {
 
     @Id
@@ -52,6 +52,15 @@ public class Expense {
 
     @Column(length = 2000)
     private String notes;
+
+    // Null identifies records that predate automatic estimates.
+    private Boolean automatic;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal unitPrice;
+
+    @Transient
+    private String calculation;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"><body>
+<header class="navbar" th:fragment="bar">
+
+    <a th:href="@{/crew/dashboard}" class="brand">
+        <span class="brand-icon">🎬</span>
+        Scene<span class="brand-accent">Flow</span>
+    </a>
+
+    <nav class="navigation" aria-label="Ekip menüsü">
+        <a class="nav-link" th:href="@{/crew/dashboard}"
+           th:classappend="${page == 'dashboard' ? 'active' : ''}"
+           th:attr="aria-current=${page == 'dashboard' ? 'page' : null}">Ekip Merkezi</a>
+        <a class="nav-link" th:href="@{/crew/scenes}"
+           th:classappend="${page == 'scenes' ? 'active' : ''}"
+           th:attr="aria-current=${page == 'scenes' ? 'page' : null}">Sahnelerim</a>
+        <a class="nav-link" th:href="@{/crew/schedule}"
+           th:classappend="${page == 'schedule' ? 'active' : ''}"
+           th:attr="aria-current=${page == 'schedule' ? 'page' : null}">Çekim takvimim</a>
+        <a class="nav-link" th:href="@{/crew/account}"
+           th:classappend="${page == 'account' ? 'active' : ''}"
+           th:attr="aria-current=${page == 'account' ? 'page' : null}">Hesabım</a>
+    </nav>
+
+    <div class="user-area">
+
+        <div class="user-avatar"
+             th:text="${#strings.substring(fullName, 0, 1)}">
+        </div>
+
+        <div class="user-info">
+            <span class="user-name"
+                  th:text="${fullName}">
+            </span>
+
+            <small>Ekip Üyesi</small>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+
+            <button type="submit" class="logout-button">
+                Çıkış
+            </button>
+
+        </form>
+
+    </div>
+
+</header>
+</body></html>

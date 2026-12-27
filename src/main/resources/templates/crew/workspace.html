@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="|${heading} · SceneFlow|">SceneFlow</title>
+
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/crew-panel.css}">
+</head>
+<body class="crew-view">
+<header th:replace="~{crew/navigation :: bar}"></header>
+
+<main class="desk work-page">
+    <div class="greeting">
+        <div><a class="kicker" th:href="@{/crew/dashboard}">← EKİP MERKEZİ</a>
+            <h1><th:block th:text="${heading}"></th:block><span>.</span></h1>
+        </div>
+        <p th:if="${page != 'account'}" th:text="${fullName}"></p>
+    </div>
+    <section th:if="${page == 'account'}" class="profile-line">
+        <div class="slate" th:text="${#strings.substring(fullName,0,1)}"></div>
+        <div><h2 th:text="${fullName}"></h2><p th:text="${accountEmail}"></p></div>
+        <span class="badge">Ekip Üyesi</span>
+    </section>
+    <section class="profile-options" th:if="${page == 'account'}">
+        <p class="profile-ok" role="status" th:if="${profileSaved}">Ad soyad güncellendi.</p>
+        <details th:open="${nameError != null}">
+            <summary>Profili düzenle</summary>
+            <form method="post" th:action="@{/crew/account/name}">
+                <p>Bu değişiklik ekip hesabında görünür. Proje kartındaki oyuncu adı ve görevi yönetmen düzenler.</p>
+                <label>Ad soyad<input name="fullName" th:value="${fullName}" autocomplete="name" minlength="3" maxlength="100" required></label>
+                <label>E-posta<input type="email" th:value="${accountEmail}" readonly></label>
+                <p class="profile-error" role="alert" th:if="${nameError}" th:text="${nameError}"></p>
+                <button type="submit">Değişiklikleri kaydet</button>
+            </form>
+        </details>
+        <details th:open="${passwordError != null}">
+            <summary>Şifremi değiştir</summary>
+            <form method="post" th:action="@{/crew/account/password}">
+                <p>Yeni şifren 8–64 karakter olmalı. Kaydettikten sonra yeni şifrenle tekrar giriş yapacaksın.</p>
+                <input type="hidden" name="username" th:value="${accountEmail}" autocomplete="username">
+                <label>Mevcut şifre<input type="password" name="currentPassword" autocomplete="current-password" required></label>
+                <label>Yeni şifre<input type="password" name="newPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+                <label>Yeni şifre tekrarı<input type="password" name="repeatPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+                <p class="profile-error" role="alert" th:if="${passwordError}" th:text="${passwordError}"></p>
+                <button type="submit">Şifreyi güncelle</button>
+            </form>
+        </details>
+    </section>
+    <section class="sheet" th:if="${tasks.isEmpty()}">
+        <h3>Henüz bir projeye bağlı değilsin.</h3>
+        <p class="notice">Yönetmenin hesabını bir projeye bağladığında görevlerin burada görünecek.</p>
+    </section>
+    <article class="sheet" th:each="task,i : ${tasks}" th:id="|job-${i.index}|">
+        <div class="job-head">
+            <img th:if="${task.poster != null}" th:src="${task.poster}" alt="">
+            <div><span class="kicker" th:text="${task.job}"></span><h2 th:text="${task.film}"></h2></div>
+        </div>
+        <th:block th:if="${page == 'scenes'}">
+            <p class="notice" th:if="${task.scenes.isEmpty()}">Henüz sahne atanmadı.</p>
+            <div class="part" th:each="part : ${task.scenes}">
+                <strong class="slate" th:text="${#numbers.formatInteger(part.number,2)}"></strong>
+                <div><strong th:text="${part.title}"></strong><p th:text="|${part.location} · ${part.timing}|"></p></div>
+                <span class="badge" th:text="${part.status}"></span>
+            </div>
+            <a class="cross-link" th:href="@{/crew/schedule} + |#job-${i.index}|">Çekim takvimine git →</a>
+        </th:block>
+        <th:block th:if="${page == 'schedule'}">
+            <p class="notice" th:if="${task.calls.isEmpty()}">Bu görev için henüz çekim saati belirlenmedi.</p>
+            <div class="call" th:each="call : ${task.calls}">
+                <div><strong th:text="${call.date()}"></strong><p th:text="|${call.scene} · ${call.location}|"></p></div>
+                <strong th:text="${call.time()}"></strong>
+                <span class="badge" th:attr="data-state=${call.state}" th:text="${call.status}"></span>
+            </div>
+            <a class="cross-link" th:href="@{/crew/scenes} + |#job-${i.index}|">Sahnelerime git →</a>
+        </th:block>
+        <div class="pay" th:if="${page == 'account'}">
+            <span>Günlük ücretim</span><strong th:text="|₺ ${#numbers.formatDecimal(task.rate,1,'POINT',2,'COMMA')}|"></strong>
+        </div>
+    </article>
+</main>
+</body>
+</html>

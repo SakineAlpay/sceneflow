@@ -12,6 +12,8 @@ import java.time.LocalDate;
 @Setter
 public class FilmProjectRequest {
 
+    private org.springframework.web.multipart.MultipartFile poster;
+
     @NotBlank(message = "Film adı boş bırakılamaz.")
     @Size(min = 2, max = 150,
             message = "Film adı 2-150 karakter arasında olmalıdır.")

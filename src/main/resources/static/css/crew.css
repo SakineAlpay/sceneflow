@@ -207,3 +207,12 @@
         padding: 16px;
     }
 }
+.crew-intro {
+    padding-bottom: 190px;
+}
+
+@media (max-width: 550px) {
+    .crew-intro {
+        padding-bottom: 150px;
+    }
+}
