@@ -53,6 +53,28 @@ jobs:
             -Dselenium.delay=0 \
             "-Dwebdriver.chrome.driver=$CHROMEWEBDRIVER/chromedriver"
 
+      - name: Summarize Maven tests before AI rerun
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          counts = dict.fromkeys(('tests','failures','errors','skipped'), 0)
+          reports = list(Path('target/surefire-reports').glob('TEST-*.xml'))
+          for path in reports:
+              suite = ET.parse(path).getroot()
+              for key in counts:
+                  counts[key] += int(suite.get(key, '0'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              print('### SceneFlow test özeti', file=out)
+              print('Rapor sayısı | Toplam | Başarısız | Hata | Atlanan', file=out)
+              print('---|---|---|---|---', file=out)
+              print(len(reports), *counts.values(), sep=' | ', file=out)
+          if not reports or not counts['tests'] or any(counts[k] for k in ('failures','errors','skipped')):
+              raise SystemExit('Test raporları eksik veya tüm testler başarılı değil.')
+          PY
+
       - name: AI Agent Test - analyze reports
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

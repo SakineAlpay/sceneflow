@@ -229,6 +229,31 @@ class TestAgentServiceTest {
         assertEquals("API hatası", exception.getMessage());
     }
 
+    @Test
+    void junitIcinModulZorunlu() {
+        assertThrows(IllegalArgumentException.class, () ->
+                testAgentService.analyze(AiTestModule.ALL, AiAnalysisType.JUNIT_GENERATION));
+        verifyNoInteractions(geminiService);
+    }
+
+    @Test
+    void junitTaslagiKodBlogundanCikarilir() {
+        basariliButceRaporuHazirla();
+        String code = "package com.sceneflow.service; import org.junit.jupiter.api.Test; "
+                + "class GeneratedServiceTest { @Test void kontrol() {} }";
+        when(geminiService.generateText(contains("ExpenseServiceImpl")))
+                .thenReturn("```java\n" + code + "\n```");
+        assertEquals(code, testAgentService.analyze(AiTestModule.BUDGET, AiAnalysisType.JUNIT_GENERATION));
+    }
+
+    @Test
+    void aciklamaJavaDosyasiOlarakSunulmaz() {
+        basariliButceRaporuHazirla();
+        when(geminiService.generateText(anyString())).thenReturn("Kaynak yetersiz");
+        assertThrows(IllegalStateException.class, () ->
+                testAgentService.analyze(AiTestModule.BUDGET, AiAnalysisType.JUNIT_GENERATION));
+    }
+
     private void basariliButceRaporuHazirla() {
 
         TestReportSummary summary = new TestReportSummary(

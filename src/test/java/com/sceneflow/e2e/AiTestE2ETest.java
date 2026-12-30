@@ -229,6 +229,20 @@ class AiTestE2ETest {
     }
 
     @Test
+    void junitTaslagiJavaOlarakIndirilmeli() throws Exception {
+        String code = "package com.sceneflow.service; import org.junit.jupiter.api.Test; "
+                + "class GeneratedServiceTest { @Test void kontrol() {} }";
+        when(geminiService.generateText(anyString())).thenReturn(code);
+        openAiTestCenter();
+        analyze("BUDGET", "JUNIT_GENERATION");
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.cssSelector(".ai-result-actions button"))).click();
+        Path file = downloadDirectory.resolve("GeneratedServiceTest.java");
+        wait.until(browser -> Files.isRegularFile(file));
+        assertEquals(code, Files.readString(file));
+    }
+
+    @Test
     void kullaniciTestRaporunuIndirebilmeli() throws Exception {
 
         when(geminiService.generateText(anyString()))

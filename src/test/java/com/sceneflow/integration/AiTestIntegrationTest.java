@@ -110,6 +110,19 @@ class AiTestIntegrationTest {
 
     @Test
     @WithMockUser(roles = "DIRECTOR")
+    void junitKoduModeleAktarilir() throws Exception {
+        String code = "package com.sceneflow.service; import org.junit.jupiter.api.Test; "
+                + "class GeneratedServiceTest { @Test void kontrol() {} }";
+        when(geminiService.generateText(anyString())).thenReturn(code);
+        mockMvc.perform(post(URL + "/analyze").with(csrf())
+                        .param("module", "BUDGET")
+                        .param("analysisType", "JUNIT_GENERATION"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("analysisResult", code));
+    }
+
+    @Test
+    @WithMockUser(roles = "DIRECTOR")
     void testSenaryosuUretilebilmeli() throws Exception {
 
         when(geminiService.generateText(anyString()))

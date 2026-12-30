@@ -7,7 +7,7 @@ public enum AiTestModule {
     ALL("Tüm Proje", List.of(), List.of()),
 
     AUTH("Kullanıcı Yönetimi",
-            List.of(),
+            List.of("UserServiceTest"),
             List.of("UserServiceImpl")),
 
     PROJECT("Film Projeleri",

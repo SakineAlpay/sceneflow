@@ -33,7 +33,8 @@ public class TestAgentService {
         }
 
         if (module == AiTestModule.ALL
-                && (analysisType == AiAnalysisType.MISSING_TESTS
+                && (analysisType == AiAnalysisType.JUNIT_GENERATION
+                || analysisType == AiAnalysisType.MISSING_TESTS
                 || analysisType == AiAnalysisType.SCENARIO_GENERATION)) {
 
             throw new IllegalArgumentException(
@@ -62,6 +63,19 @@ public class TestAgentService {
         String prompt = buildPrompt(module, analysisType, summary);
 
         String result = geminiService.generateText(prompt);
+
+        if (analysisType == AiAnalysisType.JUNIT_GENERATION) {
+            String code = result == null ? "" : result.strip();
+            if (code.startsWith("```") && code.endsWith("```") && code.indexOf('\n') > 0) {
+                code = code.substring(code.indexOf('\n') + 1, code.length() - 3).strip();
+            }
+            if (!code.startsWith("package com.sceneflow.service;")
+                    || !code.contains("class GeneratedServiceTest")
+                    || !code.contains("@Test") || !code.endsWith("}")) {
+                throw new IllegalStateException("JUnit taslağı eksik veya beklenen biçimde değil. Tekrar deneyin.");
+            }
+            return code;
+        }
 
         if (analysisType == AiAnalysisType.REPORT) {
 
@@ -133,6 +147,17 @@ public class TestAgentService {
         appendSourceCode(prompt, module);
 
         switch (analysisType) {
+
+            case JUNIT_GENERATION -> prompt.append("""
+
+                    Yalnızca Java kaynak kodu döndür. İlk satır package com.sceneflow.service;
+                    olmalı. Sınıf adı GeneratedServiceTest olmalı. Gerekli importları ekle.
+                    Seçilen servisin gerçek bir metoduna yönelik yeni bir sınır veya hata
+                    durumu için JUnit Jupiter @Test ve anlamlı bir assertion yaz.
+                    Bağımlılıkları Mockito ile taklit et. Spring bağlamı, ağ, dosya,
+                    süreç veya gerçek veritabanı kullanma. Açıklamaları Türkçe yorum yaz.
+                    Kod bloğu işaretleri ekleme. Kaynak yetersizse kod uydurma.
+                    """);
 
             case SCENARIO_GENERATION -> prompt.append("""
 

@@ -298,7 +298,11 @@
 
     </div>
 
+    <p th:if="${selectedAnalysisType.name() == 'JUNIT_GENERATION'}">
+      Bu taslak derlenmedi ve çalıştırılmadı. Projeye eklemeden önce kodu inceleyin.
+    </p>
     <div id="analysisResult"
+         th:attr="data-java=${selectedAnalysisType.name() == 'JUNIT_GENERATION'}"
          class="ai-result-text"
          th:text="${analysisResult}">
     </div>
@@ -307,6 +311,7 @@
 
       <button type="button"
               class="secondary-button"
+              th:text="${selectedAnalysisType.name() == 'JUNIT_GENERATION' ? 'JUnit Taslağını İndir (.java)' : 'Raporu İndir (.txt)'}"
               onclick="downloadReport()">
 
         Raporu İndir (.txt)
@@ -404,7 +409,7 @@
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "SceneFlow_AI_Test_Raporu.txt";
+    link.download = report.dataset.java === "true" ? "GeneratedServiceTest.java" : "SceneFlow_AI_Test_Raporu.txt";
 
     document.body.appendChild(link);
 
