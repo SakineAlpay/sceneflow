@@ -21,9 +21,12 @@ public record TestReportSummary(
             String className,
             String testName,
             String status,
-            String failureType
-
+            String failureType,
+            String location
     ) {
+        public TestCaseResult(String className, String testName, String status, String failureType) {
+            this(className, testName, status, failureType, "");
+        }
     }
 
     public double getSuccessRate() {

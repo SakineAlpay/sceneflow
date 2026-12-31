@@ -53,6 +53,7 @@ public enum AiTestModule {
     BUDGET("Bütçe Yönetimi",
             List.of(
                     "ExpenseServiceTest",
+                    "GeneratedServiceTest",
                     "ExpenseIntegrationTest",
                     "ExpenseE2ETest"
             ),

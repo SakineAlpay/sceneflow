@@ -23,6 +23,15 @@ import java.util.stream.Stream;
 @Service
 public class TestReportService {
 
+    // Yalnızca uygulamaya ait ilk Java çerçevesini al. Ham log ve hata mesajı taşınmaz.
+    private static final java.util.regex.Pattern FRAME = java.util.regex.Pattern.compile(
+            "(?m)^[ \\t]*at (com[.]sceneflow[.][\\w.$]{1,240}[(][\\w$]+[.]java:[0-9]{1,8}[)])[ \\t]*$");
+
+    private static String location(Element element) {
+        var match = FRAME.matcher(element.getTextContent());
+        return match.find() ? match.group(1) : "";
+    }
+
     private final Path reportsDirectory;
 
     public TestReportService(
@@ -151,6 +160,7 @@ public class TestReportService {
 
             String status = "PASSED";
             String failureType = "";
+            String source = "";
 
             if (testCase.getElementsByTagName("failure")
                     .getLength() > 0) {
@@ -161,6 +171,7 @@ public class TestReportService {
                         .getElementsByTagName("failure").item(0);
 
                 failureType = failure.getAttribute("type");
+                source = location(failure);
 
             } else if (testCase.getElementsByTagName("error")
                     .getLength() > 0) {
@@ -171,6 +182,7 @@ public class TestReportService {
                         .getElementsByTagName("error").item(0);
 
                 failureType = error.getAttribute("type");
+                source = location(error);
 
             } else if (testCase.getElementsByTagName("skipped")
                     .getLength() > 0) {
@@ -182,7 +194,7 @@ public class TestReportService {
                     className,
                     testName,
                     status,
-                    failureType
+                    failureType, source
             ));
         }
 

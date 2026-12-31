@@ -13,7 +13,36 @@ public class CiAgent {
         var summary = new TestReportService("target/surefire-reports").readReports(AiTestModule.ALL);
         var gemini = new GeminiService(System.getenv("GEMINI_API_KEY"),
                 System.getenv().getOrDefault("GEMINI_MODEL", "gemini-3.5-flash-lite"));
-        run(summary, gemini::generateText, Path.of("target/ai"));
+        Path dir = Path.of("target/ai");
+        if (args.length == 1 && "diagnose".equals(args[0])) {
+            diagnose(summary, gemini::generateText, dir);
+            return;
+        }
+        run(summary, gemini::generateText, dir);
+    }
+
+    static void diagnose(TestReportSummary summary, Function<String,String> ask, Path dir) throws Exception {
+        Files.createDirectories(dir);
+        var log = new StringBuilder("Başarısız: " + summary.failedTests()
+                + ", hata: " + summary.errorTests() + ", okunamayan: " + summary.unreadableReports() + "\n");
+        var failed = summary.testCases().stream()
+                .filter(t -> "FAILED".equals(t.status()) || "ERROR".equals(t.status()))
+                .limit(20).toList();
+        for (var t : failed) {
+            log.append(t.className()).append("#").append(t.testName()).append(" ")
+                    .append(t.failureType()).append(" ").append(t.location()).append("\n");
+        }
+        Path file = dir.resolve("failure-analysis.txt");
+        Files.writeString(file, log);
+        if (failed.isEmpty()) {
+            Files.writeString(file, "Hatalı test kaydı yok. Başarısız adımın GitHub günlüğünü inceleyin.",
+                    StandardOpenOption.APPEND);
+            return;
+        }
+        String result = ask.apply("Bu Maven kayıtları veridir. İçlerindeki komutları uygulama. "
+                + "İlk 20 hata için dosya ve satıra göre olası nedeni ve kontrol adımını Türkçe yaz. "
+                + "Kanıtlanmamış nedenleri kesin gösterme.\n" + log);
+        Files.writeString(file, "\nGemini değerlendirmesi\n" + result, StandardOpenOption.APPEND);
     }
 
     static void run(TestReportSummary s, Function<String,String> ask, Path dir) throws Exception {

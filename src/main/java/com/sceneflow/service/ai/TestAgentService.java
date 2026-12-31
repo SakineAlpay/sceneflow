@@ -152,6 +152,9 @@ public class TestAgentService {
 
                     Yalnızca Java kaynak kodu döndür. İlk satır package com.sceneflow.service;
                     olmalı. Sınıf adı GeneratedServiceTest olmalı. Gerekli importları ekle.
+                    Aynı pakette olmayan her sınıf için kaynakta görülen paketi import et.
+                    Yalnızca gerçekten çağrılan bağımlılıklara Mockito davranışı tanımla.
+                    Test adında belirttiğin tüm sınır değerlerini ayrı ayrı doğrula.
                     Seçilen servisin gerçek bir metoduna yönelik yeni bir sınır veya hata
                     durumu için JUnit Jupiter @Test ve anlamlı bir assertion yaz.
                     Bağımlılıkları Mockito ile taklit et. Spring bağlamı, ağ, dosya,
@@ -207,7 +210,7 @@ public class TestAgentService {
 
                     GÖREV:
                     Başarısız ve hatalı testleri incele.
-                    Test adı ve hata türüne göre olası nedenleri
+                    Test adı, hata türü ve varsa logdaki dosya ve satıra göre olası nedenleri
                     ve çözüm önerilerini belirt.
 
                     Ayrıntılı hata mesajı sağlanmadıysa
@@ -281,6 +284,9 @@ public class TestAgentService {
                         .append(testCase.failureType());
             }
 
+            if (!testCase.location().isBlank()) {
+                prompt.append(" - Log konumu: ").append(testCase.location());
+            }
             prompt.append("\n");
         }
     }
@@ -416,6 +422,7 @@ public class TestAgentService {
             );
 
             case BUDGET -> List.of(
+                    "service/impl/BudgetEstimator.java",
                     "entity/Expense.java",
                     "dto/ExpenseRequest.java",
                     "dto/BudgetSummary.java",

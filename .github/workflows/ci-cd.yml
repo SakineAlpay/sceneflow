@@ -96,6 +96,13 @@ jobs:
             exit 1
           fi
 
+      - name: Diagnose failed tests without enabling deployment
+        if: failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && hashFiles('target/surefire-reports/TEST-*.xml') != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: ./mvnw -B -ntp org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.classpathScope=test -Dexec.mainClass=com.sceneflow.ci.CiAgent -Dexec.args=diagnose
+
       - name: Upload AI analysis
         if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
