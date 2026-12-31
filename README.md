@@ -49,6 +49,32 @@ Bir aşama başarısız olursa dağıtım yapılmaz. Test hatası varsa ajan, Su
 
 Yönetmen bir modül seçerek test senaryosu, eksik test analizi, hata incelemesi, rapor veya JUnit taslağı isteyebilir. Bu işlem seçilen modüle ait kaynak kodu ve test bilgilerini Gemini’ye iletir. Üretilen Java taslağı incelenmeden çalıştırılmaz. CI ajanı mevcut testlerden seçim yapar.
 
-## Doğrulanmış sürüm
+## Test sonuçları ve kapsam
 
-[0ec0742 için başarılı çalıştırma](https://github.com/SakineAlpay/sceneflow/actions/runs/52825162358/attempts/2) derleme, testler, AI analizi, seçilen testin tekrarı ve test dağıtımını kapsar. Bu sürümün yerel raporlarında 119 birim testi, 62 entegrasyon ve uygulama bağlamı testi, 39 Selenium testi bulunur. Sonraki değişiklikler için ilgili çalıştırmanın özetini kullanın.
+31 Aralık 2026 tarihli yerel Maven çalıştırmasında 279 testin tamamı geçti. Hata, başarısızlık veya atlanan test yoktu. CI ajanının mevcut bir sınıfı tekrar çalıştırması bu sayıya eklenmedi.
+
+| Test grubu | Sayı | Örnek kontrol |
+| --- | ---: | --- |
+| Birim | 178 | 146 servis, 28 controller ve 4 CI ajanı testi |
+| Entegrasyon ve uygulama bağlamı | 62 | Servisler, HTTP istekleri ve PostgreSQL arasındaki veri akışı |
+| Selenium E2E | 39 | Yönetmenin atadığı sahnenin ilgili oyuncunun hesabında görünmesi |
+| **Toplam** | **279** | **279 başarılı** |
+
+JaCoCo ile 1.831 satırın 1.661’inin (%90,72) ve 698 koşul dalının 502’sinin (%71,92) çalıştırıldığı ölçüldü. Metot kapsamı %94,79 oldu. Bu oranlar testlerin hangi kodu çalıştırdığını gösterir. Tüm olası davranışların doğrulandığı anlamına gelmez.
+
+Kapsamı yeniden ölçmek için aşağıdaki komutu proje kökünde çalıştırın. Sonuçları tarayıcıda `target/site/jacoco/index.html` dosyasından inceleyin.
+
+~~~powershell
+.\mvnw.cmd clean org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report "-Dselenium.headless=true" "-Dselenium.delay=0"
+~~~
+
+## Kontrollü hata deneyi
+
+Otomatik ulaşım giderlerinde birim fiyat pozitif olmalıdır. [GeneratedServiceTest](src/test/java/com/sceneflow/service/GeneratedServiceTest.java) sıfır ve negatif fiyatların reddedildiğini doğrular. Ayrı bir çalışma kopyasında aynı teste 1,00 TL eklendi. Servis geçerli fiyatı kabul ettiği için üçüncü denemede beklenen istisna oluşmadı.
+
+AI Test Merkezi, Maven raporundan başarısız üçüncü denemeyi, `AssertionFailedError` türünü ve `GeneratedServiceTest.java:45` konumunu gösterdi. Gemini test girdisini kontrol etmeyi önerdi. Girdiyi inceleyince hatanın test beklentisinden kaynaklandığı doğrulandı. Bilerek başarısız olan örnek ana dala eklenmedi.
+
+## GitHub Actions kayıtları
+
+- [Son uygulama sürümü e8fa6b5](https://github.com/SakineAlpay/sceneflow/actions/runs/52933534261) için aşamalar ve indirilebilir raporlar.
+- [Başarısız çalıştırma örneği](https://github.com/SakineAlpay/sceneflow/actions/runs/52164555648) sırasında AI rapor analizi başarısız oldu ve dağıtım atlandı. Bu kayıt yerel birim fiyat deneyinden bağımsızdır.
