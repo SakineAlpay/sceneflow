@@ -85,4 +85,64 @@ class FilmProjectServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.createProject(r, email));
         verifyNoInteractions(repo);
     }
+
+    private FilmProject existing() {
+        var film = FilmProject.builder().id(9L).director(director).title("Eski")
+                .posterData(new byte[]{7}).build();
+        when(repo.findByIdAndDirectorId(9L, 7L)).thenReturn(Optional.of(film));
+        return film;
+    }
+
+    @Test void updateTrimsTitleAndPreservesPoster() {
+        var film = existing();
+        var r = form();
+        when(repo.save(film)).thenReturn(film);
+        assertSame(film, service.updateProject(9L, r, email));
+        assertEquals("Fener", film.getTitle());
+        assertEquals(r.getTotalBudget(), film.getTotalBudget());
+        assertEquals(r.getEndDate(), film.getEndDate());
+        assertArrayEquals(new byte[]{7}, film.getPosterData());
+        verify(repo).existsByTitleIgnoreCaseAndDirectorId("Fener", 7L);
+    }
+
+    @Test void duplicateRenameDoesNotChangeProject() {
+        var film = existing();
+        when(repo.existsByTitleIgnoreCaseAndDirectorId("Fener", 7L)).thenReturn(true);
+        assertThrows(IllegalArgumentException.class, () -> service.updateProject(9L, form(), email));
+        assertEquals("Eski", film.getTitle());
+        verify(repo, never()).save(any());
+    }
+
+    @Test void deleteOwnedProject() {
+        var film = existing();
+        service.deleteProject(9L, email);
+        verify(repo).delete(film);
+    }
+
+    @Test void listOnlyDirectorProjects() {
+        var films = java.util.List.of(FilmProject.builder().director(director).build());
+        when(repo.findByDirectorIdOrderByCreatedAtDesc(7L)).thenReturn(films);
+        assertEquals(films, service.getProjects(email));
+    }
+
+    @Test void rejectPastStartDate() {
+        var r = form();
+        r.setStartDate(LocalDate.now().minusDays(1));
+        assertThrows(IllegalArgumentException.class, () -> service.createProject(r, email));
+        verifyNoInteractions(repo);
+    }
+
+    @Test void rejectMissingEndDate() {
+        var r = form();
+        r.setEndDate(null);
+        assertThrows(IllegalArgumentException.class, () -> service.createProject(r, email));
+        verifyNoInteractions(repo);
+    }
+
+    @Test void rejectSingleLetterTitleAfterTrim() {
+        var r = form();
+        r.setTitle(" A ");
+        assertThrows(IllegalArgumentException.class, () -> service.createProject(r, email));
+        verifyNoInteractions(repo);
+    }
 }
