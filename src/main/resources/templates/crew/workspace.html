@@ -25,31 +25,7 @@
         <div><h2 th:text="${fullName}"></h2><p th:text="${accountEmail}"></p></div>
         <span class="badge">Ekip Üyesi</span>
     </section>
-    <section class="profile-options" th:if="${page == 'account'}">
-        <p class="profile-ok" role="status" th:if="${profileSaved}">Ad soyad güncellendi.</p>
-        <details th:open="${nameError != null}">
-            <summary>Profili düzenle</summary>
-            <form method="post" th:action="@{/crew/account/name}">
-                <p>Bu değişiklik ekip hesabında görünür. Proje kartındaki oyuncu adı ve görevi yönetmen düzenler.</p>
-                <label>Ad soyad<input name="fullName" th:value="${fullName}" autocomplete="name" minlength="3" maxlength="100" required></label>
-                <label>E-posta<input type="email" th:value="${accountEmail}" readonly></label>
-                <p class="profile-error" role="alert" th:if="${nameError}" th:text="${nameError}"></p>
-                <button type="submit">Değişiklikleri kaydet</button>
-            </form>
-        </details>
-        <details th:open="${passwordError != null}">
-            <summary>Şifremi değiştir</summary>
-            <form method="post" th:action="@{/crew/account/password}">
-                <p>Yeni şifren 8–64 karakter olmalı. Kaydettikten sonra yeni şifrenle tekrar giriş yapacaksın.</p>
-                <input type="hidden" name="username" th:value="${accountEmail}" autocomplete="username">
-                <label>Mevcut şifre<input type="password" name="currentPassword" autocomplete="current-password" required></label>
-                <label>Yeni şifre<input type="password" name="newPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
-                <label>Yeni şifre tekrarı<input type="password" name="repeatPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
-                <p class="profile-error" role="alert" th:if="${passwordError}" th:text="${passwordError}"></p>
-                <button type="submit">Şifreyi güncelle</button>
-            </form>
-        </details>
-    </section>
+    <h2 class="chapter" th:if="${page == 'account' and !tasks.isEmpty()}">Rollerim ve ücretlerim</h2>
     <section class="sheet" th:if="${tasks.isEmpty()}">
         <h3>Henüz bir projeye bağlı değilsin.</h3>
         <p class="notice">Yönetmenin hesabını bir projeye bağladığında görevlerin burada görünecek.</p>
@@ -61,26 +37,79 @@
         </div>
         <th:block th:if="${page == 'scenes'}">
             <p class="notice" th:if="${task.scenes.isEmpty()}">Henüz sahne atanmadı.</p>
-            <div class="part" th:each="part : ${task.scenes}">
-                <strong class="slate" th:text="${#numbers.formatInteger(part.number,2)}"></strong>
-                <div><strong th:text="${part.title}"></strong><p th:text="|${part.location} · ${part.timing}|"></p></div>
-                <span class="badge" th:text="${part.status}"></span>
+            <div class="scene-deck">
+                <details class="scene-slip" th:each="part,p : ${task.scenes}" th:open="${p.first}">
+                    <summary>
+                        <span class="slate" th:text="${#numbers.formatInteger(part.number,2)}"></span>
+                        <strong th:text="${part.title}"></strong>
+                        <span class="badge" th:text="${part.status}"></span>
+                    </summary>
+                    <div class="scene-copy">
+                        <div class="scene-tags"><span th:text="${part.setting}"></span><span th:text="${part.light}"></span><span th:text="|${part.minutes} dk tahmini çekim|"></span></div>
+                        <p th:text="${part.description}"></p>
+                        <div class="scene-meta"><div>Mekân<strong th:text="${part.location}"></strong></div>
+                        <div>Çekim planı<strong th:text="${part.timing}"></strong></div></div>
+                    </div>
+                </details>
             </div>
             <a class="cross-link" th:href="@{/crew/schedule} + |#job-${i.index}|">Çekim takvimine git →</a>
         </th:block>
         <th:block th:if="${page == 'schedule'}">
             <p class="notice" th:if="${task.calls.isEmpty()}">Bu görev için henüz çekim saati belirlenmedi.</p>
-            <div class="call" th:each="call : ${task.calls}">
+            <div class="agenda" th:unless="${task.calls.isEmpty()}">
+                <div class="month-panel" hidden>
+                    <div class="month-bar"><button type="button" aria-label="Önceki ay">‹</button>
+                    <strong aria-live="polite"></strong><button type="button" aria-label="Sonraki ay">›</button></div>
+                    <div class="month-grid"></div>
+                    <p class="month-key">● Çekim günü　○ Ertelenen veya iptal edilen</p>
+                </div>
+                <div class="day-plan">
+                    <div class="day-tools" hidden><strong aria-live="polite">Tüm çekimler</strong><button type="button">Tümünü göster</button></div>
+                    <p class="notice no-shoot" hidden>Bu tarihte çekim kaydın yok.</p>
+            <div class="call" th:each="call : ${task.calls}" th:attr="data-start=${call.start},data-end=${call.end},data-state=${call.state}">
                 <div><strong th:text="${call.date()}"></strong><p th:text="|${call.scene} · ${call.location}|"></p></div>
                 <strong th:text="${call.time()}"></strong>
                 <span class="badge" th:attr="data-state=${call.state}" th:text="${call.status}"></span>
             </div>
+                </div>
+            </div>
             <a class="cross-link" th:href="@{/crew/scenes} + |#job-${i.index}|">Sahnelerime git →</a>
         </th:block>
-        <div class="pay" th:if="${page == 'account'}">
-            <span>Günlük ücretim</span><strong th:text="|₺ ${#numbers.formatDecimal(task.rate,1,'POINT',2,'COMMA')}|"></strong>
-        </div>
+        <th:block th:if="${page == 'account'}">
+            <div class="earnings">
+                <div>Günlük ücretim<strong th:text="|${#numbers.formatDecimal(task.rate,1,'POINT',2,'COMMA')} ₺|"></strong></div>
+                <div>Çekim günü<strong th:text="${task.workDays}"></strong></div>
+                <div>Tahmini toplam<strong th:text="|${#numbers.formatDecimal(task.estimate,1,'POINT',2,'COMMA')} ₺|"></strong></div>
+            </div>
+            <p class="notice">Günlük ücret × farklı çekim günleri. İptal ve ertelemeler hariçtir. Bu tutar ödeme durumunu göstermez.</p>
+        </th:block>
     </article>
+    <section class="profile-options" th:if="${page == 'account'}">
+        <p class="profile-ok" role="status" th:if="${profileSaved}">Ad soyad güncellendi.</p>
+        <details open>
+            <summary>Profil bilgilerim</summary>
+            <form method="post" th:action="@{/crew/account/name}">
+                <p>Bu değişiklik ekip hesabında görünür. Proje kartındaki oyuncu adı ve görevi yönetmen düzenler.</p>
+                <label>Ad soyad<input name="fullName" th:value="${fullName}" autocomplete="name" minlength="3" maxlength="100" required></label>
+                <label>E-posta<input type="email" th:value="${accountEmail}" readonly></label>
+                <p class="profile-error" role="alert" th:if="${nameError}" th:text="${nameError}"></p>
+                <button type="submit">Değişiklikleri kaydet</button>
+            </form>
+        </details>
+        <details open>
+            <summary>Güvenlik · Şifremi değiştir</summary>
+            <form method="post" th:action="@{/crew/account/password}">
+                <p>Yeni şifren 8–64 karakter olmalı. Kaydettikten sonra yeni şifrenle tekrar giriş yapacaksın.</p>
+                <input type="hidden" name="username" th:value="${accountEmail}" autocomplete="username">
+                <label>Mevcut şifre<input type="password" name="currentPassword" autocomplete="current-password" required></label>
+                <label>Yeni şifre<input type="password" name="newPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+                <label>Yeni şifre tekrarı<input type="password" name="repeatPassword" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+                <p class="profile-error" role="alert" th:if="${passwordError}" th:text="${passwordError}"></p>
+                <button type="submit">Şifreyi güncelle</button>
+            </form>
+        </details>
+    </section>
 </main>
+<script th:if="${page == 'schedule'}" th:src="@{/js/crew-calendar.js}" defer></script>
 </body>
 </html>

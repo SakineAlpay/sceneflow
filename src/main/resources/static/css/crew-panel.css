@@ -110,3 +110,51 @@
 .profile-options .profile-error{color:#982721}
 .profile-options .profile-ok{grid-column:1/-1;background:#e7efdf;color:#315131;padding:14px;border-radius:12px}
 @media(max-width:660px){.profile-options{grid-template-columns:1fr}}
+
+.crew-view [hidden]{display:none!important}
+.mini-brief,.scene-meta,.day-tools,.month-bar,.earnings,.scene-tags,.scene-slip summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mini-brief,.month-bar,.day-tools{justify-content:space-between}
+.mini-brief{margin-top:14px;background:#fffdf9;border:1px solid var(--border);border-radius:18px;padding:20px 25px}
+.mini-brief strong,.scene-meta strong,.earnings strong{display:block;margin-top:6px;color:#251e30}
+.mini-brief progress{display:block;accent-color:#7651bc;height:9px;width:min(260px,60vw);margin-top:7px}
+.mini-brief .cross-link{margin:0}
+.chapter{margin:24px 0 15px;font:700 27px Georgia,serif}
+.earnings{gap:12px}
+.earnings div{background:#f4efe8;flex:1 1 170px;border-radius:14px;padding:17px;color:#594f49;font-size:13px}
+.earnings strong{font-size:21px}
+.earnings div:last-child{background:#e5efde;color:#37572c}
+.earnings+.notice{padding:14px 0 0;line-height:1.55}
+.profile-options details[open] summary{background:#282337;color:white}
+.scene-slip{border:1px solid var(--border);border-radius:14px;margin-top:10px;overflow:hidden}
+.scene-slip summary{padding:13px 16px;cursor:pointer;list-style:none}
+.scene-slip[open] summary{background:#f5f0fb}
+.scene-slip .slate{width:40px;height:38px;background:#e8dafb;font-weight:700}
+.scene-slip summary strong{flex:1;min-width:100px}
+.scene-slip summary:after{content:'+';font-size:22px;color:#60389f}
+.scene-slip[open] summary:after{content:'−'}
+.scene-copy{padding:18px}
+.scene-copy p{line-height:1.65;margin:15px 0;white-space:pre-line}
+.scene-tags{gap:7px}
+.scene-tags span{border-radius:8px;background:#f4efe4;color:#51453a;font-size:12px;padding:6px 10px}
+.scene-meta{border-top:1px solid var(--border);padding-top:14px;font-size:13px;color:#71686b;gap:18px 50px}
+.agenda{display:grid;grid-template-columns:minmax(280px, .9fr) minmax(0,1.2fr);gap:24px}
+.month-panel{background:#f5f0fa;border-radius:16px;padding:16px;align-self:start}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}
+.month-grid span,.month-key{font-size:12px;color:#68547e;padding:10px 0}
+.agenda button{border:0;background:transparent;color:#3a2e49;cursor:pointer;font:inherit;font-size:14px;border-radius:10px}
+.month-bar button{font-size:22px;background:white;width:34px;height:34px}
+.month-grid button{position:relative;height:40px}
+.month-grid button[aria-current]{outline:1px solid #7859aa}
+.month-grid .booked,.month-grid .changed{background:#e4d5fa;font-weight:700}
+.month-grid .changed{background:#ffe4d9}
+.month-grid .booked:after,.month-grid .changed:after{content:'';position:absolute;bottom:3px;left:calc(50% - 3px);width:5px;height:5px;background:currentColor;border-radius:50%}
+.month-grid .changed:after{background:transparent;border:1px solid currentColor}
+.month-grid button[aria-pressed=true],.month-grid button:hover{background:#593996;color:white}
+.month-key{padding:14px 0 0}
+.day-tools{margin-bottom:12px}
+.day-tools button{font-weight:700;font-size:13px;color:#644196;padding:8px}
+.day-plan .call{flex-wrap:wrap;gap:8px}
+.day-plan .call>div{width:100%}
+.day-plan .call>strong{font-size:15px}
+@media(max-width:800px){.agenda{grid-template-columns:1fr}.month-panel{padding:12px}.scene-slip summary{gap:7px;padding:10px}.scene-copy{padding:12px}.work-page .sheet{padding:14px}}
+@media(max-width:480px){.scene-slip summary .badge{display:none}.scene-slip[open] summary .badge{display:inline-block;order:3}.month-grid{gap:1px}}

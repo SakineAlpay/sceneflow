@@ -41,9 +41,27 @@ public class CrewAccessService {
             return (state==ShootingStatus.PLANNED || state==ShootingStatus.IN_PROGRESS) && end.isAfter(now);
         }
     }
-    public record Part(Integer number,String title,String location,String status,String timing) {}
+    public record Part(Integer number,String title,String location,String status,String timing,
+                       String description, Integer minutes, String setting, String light) {}
     public record Task(String film,String job,BigDecimal rate,List<Part> scenes,List<Call> calls,
-                       String poster, Call next) {}
+                       String poster, Call next) {
+        public long getFinished() {
+            return scenes.stream().filter(s -> "Tamamlandı".equals(s.status())).count();
+        }
+        public long getWorkDays() {
+            Set<java.time.LocalDate> dates = new HashSet<>();
+            for (var call : calls) {
+                if (call.state() == ShootingStatus.CANCELLED || call.state() == ShootingStatus.POSTPONED) continue;
+                var last = call.end().minusNanos(1).toLocalDate();
+                for (var day = call.start().toLocalDate(); !day.isAfter(last); day = day.plusDays(1))
+                    dates.add(day);
+            }
+            return dates.size();
+        }
+        public BigDecimal getEstimate() {
+            return rate.multiply(BigDecimal.valueOf(getWorkDays()));
+        }
+    }
     private static String sceneLabel(SceneStatus status) {
         return switch(status) {
             case PLANNED -> "Planlandı";
@@ -163,7 +181,19 @@ public class CrewAccessService {
                 var own=calls.stream().filter(c -> c.sceneId().equals(scene.getId())).toList();
                 String timing=own.stream().filter(c -> c.upcoming(now)).findFirst()
                         .map(c -> TIME.format(c.start())).orElse(own.isEmpty()?"Takvim kaydı yok":"Yaklaşan çekim yok");
-                return new Part(scene.getSceneNumber(),scene.getTitle(),scene.getLocation(),sceneLabel(scene.getStatus()),timing);
+                return new Part(scene.getSceneNumber(),scene.getTitle(),scene.getLocation(),sceneLabel(scene.getStatus()),timing,
+                        scene.getDescription(),scene.getEstimatedDuration(),
+                        switch(scene.getSceneType()){
+                            case INTERIOR -> "İç mekân";
+                            case EXTERIOR -> "Dış mekân";
+                            case BOTH -> "İç ve dış mekân";
+                        },
+                        switch(scene.getTimeOfDay()){
+                            case DAY -> "Gündüz";
+                            case NIGHT -> "Gece";
+                            case DAWN -> "Şafak";
+                            case DUSK -> "Gün batımı";
+                        });
             }).toList();
             byte[] image=m.film().getPosterData();
             String poster=image==null || image.length==0 ? null :

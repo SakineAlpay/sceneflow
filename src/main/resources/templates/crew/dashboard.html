@@ -57,33 +57,19 @@
                 <a class="jump" th:href="@{/crew/schedule} + |#job-${i.index}|">Takvime git <span>→</span></a>
             </section>
         </div>
-        <div class="planner">
-            <section class="sheet" th:id="${i.first ? 'sahneler' : 'sahneler-' + i.index}">
-                <h3>Sahnelerim <small th:text="${task.scenes.size()}"></small></h3>
-                <p class="notice" th:if="${task.scenes.isEmpty()}">Henüz sahne atanmadı.</p>
-                <div class="part" th:each="part : ${task.scenes}">
-                    <strong class="slate" th:text="${#numbers.formatInteger(part.number,2)}"></strong>
-                    <div><strong th:text="${part.title}"></strong><p th:text="|${part.location} · ${part.timing}|"></p></div>
-                    <span class="badge" th:text="${part.status}"></span>
-                </div>
-            </section>
-            <section class="sheet" th:id="${i.first ? 'takvim' : 'takvim-' + i.index}">
-                <h3>Çekim takvimim <small th:text="${task.calls.size()}"></small></h3>
-                <p class="notice" th:if="${task.calls.isEmpty()}">Sahnelerine henüz çekim saati eklenmedi.</p>
-                <div class="call" th:each="call : ${task.calls}">
-                    <div><p th:text="${call.date()}"></p><strong th:text="${call.time()}"></strong>
-                        <p th:text="|${call.scene} · ${call.location}|"></p></div>
-                    <span class="badge" th:attr="data-state=${call.state}" th:text="${call.status}"></span>
-                </div>
-            </section>
-        </div>
-        <div class="pay" th:id="|ucret-${i.index}|">
-            <span>Günlük ücretim</span><strong th:text="|₺ ${#numbers.formatDecimal(task.rate,1,'POINT',2,'COMMA')}|"></strong>
+        <div class="mini-brief">
+            <div>
+                <span class="kicker">SAHNE İLERLEMESİ</span>
+                <strong th:text="|${task.finished} / ${task.scenes.size()} tamamlandı|"></strong>
+                <progress th:if="${!task.scenes.isEmpty()}" th:value="${task.finished}" th:max="${task.scenes.size()}" aria-label="Tamamlanan sahneler"></progress>
+            </div>
+            <div th:if="${task.next == null and !task.scenes.isEmpty()}">
+                <span class="kicker">ATANAN SAHNE</span>
+                <strong th:text="${task.scenes[0].title}"></strong>
+            </div>
+            <a class="cross-link" th:href="@{/crew/scenes} + |#job-${i.index}|">Sahnelerime hazırlan →</a>
         </div>
     </article>
-    <section id="hesap" class="identity">
-        <strong>Hesabım</strong><span th:text="${fullName}"></span><span>Ekip Üyesi</span><span>Oturum açık</span>
-    </section>
 </main>
 </body>
 </html>
