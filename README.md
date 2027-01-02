@@ -2,6 +2,12 @@
 
 SceneFlow, film projelerini, sahneleri, oyuncuları, ekibi, çekim takvimini ve bütçeyi yöneten bir Java web uygulamasıdır. Bu çalışma, değişikliklerin otomatik testlerden geçerek doğrulanmış bir test ortamına ulaşmasını gösterir.
 
+## Canlı ortam
+
+Uygulama: https://sceneflow.onrender.com
+
+GitHub Actions kontrolleri başarılı olunca Render, main dalındaki sürümü otomatik dağıtır ve /actuator/health adresiyle sağlığını denetler. Ücretsiz planda ilk açılış yaklaşık bir dakika sürebilir.
+
 ## Yerelde çalıştırma
 
 1. Java 21 kurun ve JAVA_HOME değişkenini JDK klasörüne yönlendirin. PostgreSQL üzerinde sceneflow veritabanını oluşturun.
