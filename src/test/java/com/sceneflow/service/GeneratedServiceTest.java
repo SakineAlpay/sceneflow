@@ -26,8 +26,7 @@ class GeneratedServiceTest {
     @InjectMocks private ExpenseServiceImpl expenseService;
 
     @ParameterizedTest
-    @ValueSource(strings = {"0", "-0.01"})
-    void otomatikUlasimIcinPozitifOlmayanBirimFiyatReddedilir(String price) {
+    @ValueSource(strings = {"0", "-0.01", "1.00"})    void otomatikUlasimIcinPozitifOlmayanBirimFiyatReddedilir(String price) {
         Long projectId = 1L;
         String email = "yonetmen@sceneflow.com";
         FilmProject project = new FilmProject();
